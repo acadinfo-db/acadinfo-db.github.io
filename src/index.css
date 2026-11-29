@@ -3,25 +3,25 @@
 @layer base {
   :root,
   .dark {
-    --background: #08090a;
-    --foreground: #f7f8f8;
-    --card: #0f1011;
-    --card-foreground: #f7f8f8;
-    --popover: #141516;
-    --popover-foreground: #f7f8f8;
-    --primary: #5e6ad2;
+    --background: #050507;
+    --foreground: #ededf0;
+    --card: #0b0b0f;
+    --card-foreground: #ededf0;
+    --popover: #111116;
+    --popover-foreground: #ededf0;
+    --primary: #6366f1;
     --primary-foreground: #ffffff;
-    --secondary: #18191a;
-    --secondary-foreground: #d0d6e0;
-    --muted: #141517;
-    --muted-foreground: #8a8f98;
-    --accent: #1d1f23;
-    --accent-foreground: #f7f8f8;
-    --destructive: #ef4444;
+    --secondary: #121218;
+    --secondary-foreground: #c8c8d2;
+    --muted: #111116;
+    --muted-foreground: #8b8b96;
+    --accent: #181820;
+    --accent-foreground: #ededf0;
+    --destructive: #f87171;
     --destructive-foreground: #ffffff;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.14);
-    --ring: #5e6ad2;
+    --border: rgba(237, 237, 240, 0.08);
+    --border-strong: rgba(237, 237, 240, 0.15);
+    --ring: #6366f1;
     --radius: 0.75rem;
   }
 
@@ -30,24 +30,42 @@
   }
 
   html {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     background-color: var(--background);
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  .font-serif-display {
+    font-family: 'Instrument Serif', Georgia, serif;
   }
 }
 
-/* Precision hairline grid background for landing */
-.bg-hairline-grid {
-  background-size: 48px 48px;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+/* Smooth infinite editorial ticker */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle architectural noise overlay (ultra-low opacity tactile paper grain) */
+.bg-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
 }
 
 /* Subtle custom scrollbars */
@@ -61,10 +79,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(237, 237, 240, 0.1);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(237, 237, 240, 0.2);
 }

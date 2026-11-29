@@ -56,7 +56,7 @@ export function StudentSheet() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px]"
+                className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[3px]"
               />
             </Dialog.Overlay>
             <Dialog.Content asChild>
@@ -64,14 +64,14 @@ export function StudentSheet() {
                 initial={{ x: '100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
-                transition={{ type: 'spring', damping: 32, stiffness: 320 }}
-                className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col border-l border-white/[0.09] bg-[#0C0D0F] shadow-2xl shadow-black focus:outline-none"
+                transition={{ type: 'spring', damping: 34, stiffness: 340 }}
+                className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col border-l border-[#EDEDF0]/10 bg-[#08080C] shadow-2xl shadow-black focus:outline-none"
               >
                 {/* Header */}
-                <div className="flex items-start justify-between border-b border-white/[0.07] px-6 py-5">
+                <div className="flex items-start justify-between border-b border-[#EDEDF0]/[0.07] px-6 py-5">
                   <div className="space-y-1.5 pr-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Dialog.Title className="text-base font-semibold tracking-tight text-[#F7F8F8]">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <Dialog.Title className="font-serif-display text-2xl tracking-tight text-[#EDEDF0]">
                         {selectedStudent.display_name}
                       </Dialog.Title>
                       <Badge
@@ -95,7 +95,7 @@ export function StudentSheet() {
                         {statusMeta.label}
                       </Badge>
                     </div>
-                    <Dialog.Description className="flex items-center gap-2 font-mono text-xs text-[#8A8F98]">
+                    <Dialog.Description className="flex items-center gap-2 text-xs text-[#8B8B96]">
                       <span>{protected_ ? '••••••••' : selectedStudent.username}</span>
                       <span>·</span>
                       <span>{selectedStudent.section_name || 'No section'}</span>
@@ -106,7 +106,7 @@ export function StudentSheet() {
                   <Dialog.Close asChild>
                     <button
                       type="button"
-                      className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-1.5 text-[#8A8F98] transition-colors hover:bg-white/[0.08] hover:text-white cursor-pointer"
+                      className="rounded-full border border-[#EDEDF0]/10 bg-[#EDEDF0]/[0.04] p-1.5 text-[#8B8B96] transition-colors hover:bg-[#EDEDF0]/10 hover:text-white cursor-pointer"
                       aria-label="Close inspector"
                     >
                       <X className="h-4 w-4" />
@@ -116,40 +116,40 @@ export function StudentSheet() {
 
                 {/* Body */}
                 <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-                  {/* Score Bento */}
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="rounded-xl border border-white/[0.07] bg-[#121316] p-3.5">
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#8A8F98]">
-                        <Trophy className="h-3.5 w-3.5 text-[#F7F8F8]" />
+                  {/* Score Strip */}
+                  <div className="grid grid-cols-3 divide-x divide-[#EDEDF0]/[0.07] rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0D0D12]">
+                    <div className="p-4">
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#8B8B96]">
+                        <Trophy className="h-3 w-3 text-[#EDEDF0]" />
                         Score
                       </div>
-                      <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#F7F8F8]">
+                      <div className="mt-1.5 text-lg font-semibold tabular-nums text-[#EDEDF0]">
                         {score.toLocaleString()}
                       </div>
                       {rankInSchool && (
-                        <div className="mt-0.5 font-mono text-[10px] text-[#8A8F98]">
+                        <div className="mt-0.5 text-[11px] text-[#8B8B96]">
                           Rank #{rankInSchool}
                         </div>
                       )}
                     </div>
-                    <div className="rounded-xl border border-white/[0.07] bg-[#121316] p-3.5">
-                      <div className="text-[11px] text-[#8A8F98]">Coins</div>
-                      <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-amber-400">
+                    <div className="p-4">
+                      <div className="text-[11px] text-[#8B8B96]">Coins</div>
+                      <div className="mt-1.5 text-lg font-semibold tabular-nums text-amber-400">
                         {(selectedStudent.coins || 0).toLocaleString()}
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] text-[#8A8F98]">
+                      <div className="mt-0.5 text-[11px] text-[#55555F]">
                         1× weight
                       </div>
                     </div>
-                    <div className="rounded-xl border border-white/[0.07] bg-[#121316] p-3.5">
-                      <div className="flex items-center gap-1 text-[11px] text-[#8A8F98]">
-                        <Sparkles className="h-3 w-3 text-[#818CF8]" />
+                    <div className="p-4">
+                      <div className="flex items-center gap-1 text-[11px] text-[#8B8B96]">
+                        <Sparkles className="h-3 w-3 text-[#A5B4FC]" />
                         Gems
                       </div>
-                      <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#818CF8]">
+                      <div className="mt-1.5 text-lg font-semibold tabular-nums text-[#A5B4FC]">
                         {(selectedStudent.gems || 0).toLocaleString()}
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] text-[#8A8F98]">
+                      <div className="mt-0.5 text-[11px] text-[#55555F]">
                         50× weight
                       </div>
                     </div>
@@ -157,12 +157,11 @@ export function StudentSheet() {
 
                   {/* Contact & Identity */}
                   <div className="space-y-2.5">
-                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#8A8F98]">
-                      Contact & Credentials
+                    <h3 className="text-xs font-medium text-[#8B8B96]">
+                      Contact &amp; Credentials
                     </h3>
 
-                    <div className="divide-y divide-white/[0.06] rounded-xl border border-white/[0.07] bg-[#121316]">
-                      {/* Phone — hidden for protected user */}
+                    <div className="divide-y divide-[#EDEDF0]/[0.06] rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0D0D12]">
                       <DetailRow
                         icon={<Phone className="h-3.5 w-3.5" />}
                         label="Phone"
@@ -174,7 +173,6 @@ export function StudentSheet() {
                             : undefined
                         }
                       />
-                      {/* Email — hidden for protected user */}
                       <DetailRow
                         icon={<Mail className="h-3.5 w-3.5" />}
                         label="Email"
@@ -186,14 +184,13 @@ export function StudentSheet() {
                             : undefined
                         }
                       />
-                      {/* Student ID — hidden for protected user */}
                       <DetailRow
                         icon={<Hash className="h-3.5 w-3.5" />}
                         label="Student ID"
-                        value={protected_ ? null : String(selectedStudent.student_id)}
+                        value={protected_ ? null : selectedStudent.student_id ? String(selectedStudent.student_id) : null}
                         redacted={protected_}
                         onAction={
-                          !protected_
+                          !protected_ && selectedStudent.student_id
                             ? () => copyText(String(selectedStudent.student_id), 'ID')
                             : undefined
                         }
@@ -218,10 +215,10 @@ export function StudentSheet() {
 
                   {/* Lifecycle Timeline */}
                   <div className="space-y-2.5">
-                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#8A8F98]">
+                    <h3 className="text-xs font-medium text-[#8B8B96]">
                       Sync Lifecycle
                     </h3>
-                    <div className="divide-y divide-white/[0.06] rounded-xl border border-white/[0.07] bg-[#121316]">
+                    <div className="divide-y divide-[#EDEDF0]/[0.06] rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0D0D12]">
                       <DetailRow
                         icon={<Calendar className="h-3.5 w-3.5" />}
                         label="First seen"
@@ -271,13 +268,13 @@ function DetailRow({
   redacted?: boolean
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-      <div className="flex items-center gap-2 text-xs text-[#8A8F98]">
+    <div className="flex items-center justify-between gap-3 px-4 py-3">
+      <div className="flex items-center gap-2 text-xs text-[#8B8B96]">
         {icon}
         <span>{label}</span>
       </div>
       {redacted ? (
-        <span className="select-none font-mono text-xs tracking-widest text-[#4E525B]">
+        <span className="select-none text-xs tracking-widest text-[#55555F]">
           ••••••••
         </span>
       ) : value ? (
@@ -285,18 +282,18 @@ function DetailRow({
           type="button"
           onClick={onAction}
           disabled={!onAction}
-          className={`flex items-center gap-1.5 truncate font-mono text-xs ${
+          className={`flex items-center gap-1.5 truncate text-xs tabular-nums ${
             onAction
-              ? 'cursor-pointer text-[#E3E5E8] hover:text-white'
-              : 'cursor-default text-[#D0D6E0]'
+              ? 'cursor-pointer text-[#EDEDF0] hover:text-white'
+              : 'cursor-default text-[#C8C8D2]'
           }`}
           title={onAction ? 'Click to copy' : ''}
         >
           <span className="truncate max-w-[210px]">{value}</span>
-          {onAction && <Copy className="h-3 w-3 shrink-0 text-[#6E737D]" />}
+          {onAction && <Copy className="h-3 w-3 shrink-0 text-[#55555F]" />}
         </button>
       ) : (
-        <span className="font-mono text-xs text-[#4E525B]">—</span>
+        <span className="text-xs text-[#55555F]">—</span>
       )}
     </div>
   )

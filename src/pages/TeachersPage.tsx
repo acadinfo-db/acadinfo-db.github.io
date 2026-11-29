@@ -2,7 +2,6 @@ import { motion } from 'framer-motion'
 import { Copy } from 'lucide-react'
 import { useWorkspace } from '@/context/WorkspaceContext'
 import { Badge } from '@/components/ui/badge'
-import { SpotlightCard } from '@/components/ui/spotlight-card'
 
 export function TeachersPage() {
   const { schoolTeachers, copyText } = useWorkspace()
@@ -14,46 +13,44 @@ export function TeachersPage() {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.28 }}
       className="space-y-6"
     >
-      <div>
-        <p className="font-mono text-[11px] uppercase tracking-wider text-[#6E737D]">
-          Workspace / Faculty
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F7F8F8]">
+      <div className="border-b border-[#EDEDF0]/[0.07] pb-6">
+        <p className="text-xs font-medium text-[#8B8B96]">Faculty</p>
+        <h1 className="mt-1 font-serif-display text-3xl tracking-tight text-[#EDEDF0] sm:text-4xl">
           Teachers
         </h1>
       </div>
 
-      {/* Summary Strip */}
-      <div className="grid grid-cols-3 gap-3">
-        <SpotlightCard className="p-4">
-          <div className="text-xs text-[#8A8F98]">Discovered</div>
-          <div className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#F7F8F8]">
+      {/* Architectural Summary Strip */}
+      <div className="grid grid-cols-3 divide-x divide-[#EDEDF0]/[0.07] overflow-hidden rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F]">
+        <div className="p-5">
+          <div className="text-xs text-[#8B8B96]">Discovered</div>
+          <div className="mt-2 font-serif-display text-3xl tabular-nums text-[#EDEDF0]">
             {schoolTeachers.length}
           </div>
-        </SpotlightCard>
-        <SpotlightCard className="p-4">
-          <div className="text-xs text-[#8A8F98]">Cracked</div>
-          <div className="mt-2 font-mono text-2xl font-semibold tabular-nums text-emerald-400">
+        </div>
+        <div className="p-5">
+          <div className="text-xs text-[#8B8B96]">Recovered</div>
+          <div className="mt-2 font-serif-display text-3xl tabular-nums text-emerald-400">
             {cracked}
           </div>
-        </SpotlightCard>
-        <SpotlightCard className="p-4">
-          <div className="text-xs text-[#8A8F98]">Locked</div>
-          <div className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#8A8F98]">
+        </div>
+        <div className="p-5">
+          <div className="text-xs text-[#8B8B96]">Locked</div>
+          <div className="mt-2 font-serif-display text-3xl tabular-nums text-[#8B8B96]">
             {locked}
           </div>
-        </SpotlightCard>
+        </div>
       </div>
 
       {schoolTeachers.length === 0 ? (
-        <div className="rounded-2xl border border-white/[0.07] bg-[#0F1011] py-16 text-center">
-          <p className="text-sm font-medium text-[#D0D6E0]">
+        <div className="rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] py-16 text-center">
+          <p className="text-sm font-medium text-[#C8C8D2]">
             No teacher accounts for this school
           </p>
-          <p className="mt-1 text-xs text-[#6E737D]">
+          <p className="mt-1 text-xs text-[#55555F]">
             Switch to DPS Harni to inspect discovered faculty accounts.
           </p>
         </div>
@@ -63,44 +60,47 @@ export function TeachersPage() {
             const classes = t.classes?.classes || []
 
             return (
-              <SpotlightCard key={t.username} className="p-5">
+              <div
+                key={t.username}
+                className="rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] p-5 transition-colors hover:border-[#EDEDF0]/[0.16]"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-semibold text-[#F7F8F8]">
+                    <h2 className="font-serif-display text-2xl text-[#EDEDF0]">
                       {t.name}
                     </h2>
                     <button
                       type="button"
                       onClick={() => copyText(t.username, 'email')}
-                      className="mt-1 flex items-center gap-1.5 font-mono text-xs text-[#8A8F98] hover:text-[#D0D6E0] cursor-pointer"
+                      className="mt-1 flex items-center gap-1.5 text-xs text-[#8B8B96] hover:text-[#EDEDF0] cursor-pointer"
                     >
                       <span>{t.username}</span>
-                      <Copy className="h-3 w-3 text-[#6E737D]" />
+                      <Copy className="h-3 w-3 text-[#55555F]" />
                     </button>
                   </div>
                   <Badge variant={t.password_found ? 'positive' : 'muted'}>
-                    {t.password_found ? 'Cracked' : 'Locked'}
+                    {t.password_found ? 'Recovered' : 'Locked'}
                   </Badge>
                 </div>
 
-                <div className="mt-4 divide-y divide-white/[0.06] rounded-xl border border-white/[0.06] bg-[#0B0C0E]">
+                <div className="mt-4 divide-y divide-[#EDEDF0]/[0.06] rounded-xl border border-[#EDEDF0]/[0.06] bg-[#07070A]">
                   {t.password_found && t.password && (
-                    <div className="flex items-center justify-between px-3.5 py-2.5 text-xs">
-                      <span className="text-[#8A8F98]">Password</span>
+                    <div className="flex items-center justify-between px-4 py-2.5 text-xs">
+                      <span className="text-[#8B8B96]">Password</span>
                       <button
                         type="button"
                         onClick={() => copyText(t.password!, 'password')}
-                        className="flex items-center gap-1.5 font-mono text-[#E3E5E8] hover:text-white cursor-pointer"
+                        className="flex items-center gap-1.5 font-medium text-[#EDEDF0] hover:text-white cursor-pointer"
                       >
                         <span>{t.password}</span>
-                        <Copy className="h-3 w-3 text-[#6E737D]" />
+                        <Copy className="h-3 w-3 text-[#55555F]" />
                       </button>
                     </div>
                   )}
                   {t.profile?.teacher_id && (
-                    <div className="flex items-center justify-between px-3.5 py-2.5 text-xs">
-                      <span className="text-[#8A8F98]">Teacher ID</span>
-                      <span className="font-mono text-[#D0D6E0]">
+                    <div className="flex items-center justify-between px-4 py-2.5 text-xs">
+                      <span className="text-[#8B8B96]">Teacher ID</span>
+                      <span className="tabular-nums text-[#C8C8D2]">
                         {t.profile.teacher_id}
                       </span>
                     </div>
@@ -109,17 +109,17 @@ export function TeachersPage() {
 
                 {classes.length > 0 && (
                   <div className="mt-4">
-                    <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-[#6E737D]">
+                    <div className="mb-2 text-[11px] font-medium text-[#55555F]">
                       Class Assignments ({classes.length})
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {classes.map((c) => (
                         <span
                           key={c.class_id}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-[#141517] px-2 py-1 font-mono text-[11px] text-[#D0D6E0]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#EDEDF0]/[0.08] bg-[#111116] px-2.5 py-1 text-[11px] text-[#C8C8D2]"
                         >
                           <span>{c.class_name}</span>
-                          <span className="text-[#6E737D]">
+                          <span className="tabular-nums text-[#55555F]">
                             {c.student_count}s
                           </span>
                         </span>
@@ -127,7 +127,7 @@ export function TeachersPage() {
                     </div>
                   </div>
                 )}
-              </SpotlightCard>
+              </div>
             )
           })}
         </div>

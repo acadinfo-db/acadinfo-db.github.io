@@ -178,16 +178,14 @@ export function StudentsPage() {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="space-y-5"
+      transition={{ duration: 0.28 }}
+      className="space-y-6"
     >
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#EDEDF0]/[0.07] pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6E737D]">
-            Workspace / Directory
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F7F8F8]">
+          <p className="text-xs font-medium text-[#8B8B96]">Directory</p>
+          <h1 className="mt-1 font-serif-display text-3xl tracking-tight text-[#EDEDF0] sm:text-4xl">
             Students
           </h1>
         </div>
@@ -203,7 +201,7 @@ export function StudentsPage() {
             variant="secondary"
             size="sm"
             onClick={() =>
-              exportStudentsCSV(filtered, `acad_INFO-${school}-students.csv`)
+              exportStudentsCSV(filtered, `acadinfo-${school}-students.csv`)
             }
           >
             <Download className="h-3.5 w-3.5" />
@@ -213,10 +211,10 @@ export function StudentsPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#0F1011] p-3.5">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Segmented Status Control */}
-          <div className="relative inline-flex rounded-xl border border-white/[0.07] bg-[#08090A] p-1">
+          <div className="relative inline-flex rounded-full border border-[#EDEDF0]/[0.08] bg-[#050507] p-1">
             {STATUS_TABS.map((tab) => {
               const active = filters.status === tab.id
               return (
@@ -227,19 +225,19 @@ export function StudentsPage() {
                     setFilters((f) => ({ ...f, status: tab.id }))
                     setPage(1)
                   }}
-                  className={`relative z-10 flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                    active ? 'text-[#F7F8F8]' : 'text-[#8A8F98] hover:text-[#D0D6E0]'
+                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                    active ? 'text-[#EDEDF0]' : 'text-[#8B8B96] hover:text-[#EDEDF0]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="status-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 -z-10 rounded-lg border border-white/[0.08] bg-[#18191D]"
+                      className="absolute inset-0 -z-10 rounded-full border border-[#EDEDF0]/10 bg-[#14141B]"
                     />
                   )}
                   <span>{tab.label}</span>
-                  <span className="font-mono text-[10px] text-[#6E737D]">
+                  <span className="text-[11px] tabular-nums text-[#55555F]">
                     {statusCounts[tab.id].toLocaleString()}
                   </span>
                 </button>
@@ -247,7 +245,7 @@ export function StudentsPage() {
             })}
           </div>
 
-          <span className="font-mono text-xs text-[#8A8F98]">
+          <span className="text-xs tabular-nums text-[#8B8B96]">
             {filtered.length.toLocaleString()} of{' '}
             {schoolStudents.length.toLocaleString()} shown
           </span>
@@ -255,7 +253,7 @@ export function StudentsPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E737D]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#55555F]" />
             <input
               type="text"
               value={filters.query}
@@ -263,8 +261,8 @@ export function StudentsPage() {
                 setFilters((f) => ({ ...f, query: e.target.value }))
                 setPage(1)
               }}
-              placeholder="Search name, username, section, phone, email…"
-              className="h-8 w-full rounded-lg border border-white/[0.08] bg-[#08090A] pl-8 pr-3 text-xs text-[#F7F8F8] placeholder:text-[#6E737D] focus:border-[#5E6AD2]/60 focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/30"
+              placeholder="Search name, section, phone, email…"
+              className="h-8 w-full rounded-lg border border-[#EDEDF0]/[0.08] bg-[#050507] pl-8 pr-3 text-xs text-[#EDEDF0] placeholder:text-[#55555F] focus:border-[#6366F1]/60 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
             />
           </div>
 
@@ -331,13 +329,13 @@ export function StudentsPage() {
       </div>
 
       {/* Data Table */}
-      <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0F1011]">
+      <div className="overflow-hidden rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F]">
         {pageRows.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <p className="text-sm font-medium text-[#D0D6E0]">
+            <p className="text-sm font-medium text-[#C8C8D2]">
               No matching students
             </p>
-            <p className="mt-1 text-xs text-[#6E737D]">
+            <p className="mt-1 text-xs text-[#55555F]">
               Try clearing your search or status filters.
             </p>
           </div>
@@ -345,8 +343,8 @@ export function StudentsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/[0.07] bg-[#0B0C0E] font-mono text-[10px] uppercase tracking-wider text-[#6E737D]">
-                  <th className="w-12 px-4 py-3">#</th>
+                <tr className="border-b border-[#EDEDF0]/[0.07] bg-[#08080C] text-[11px] font-medium text-[#55555F]">
+                  <th className="hidden w-12 px-4 py-3 sm:table-cell">#</th>
                   <SortTh
                     label="Student"
                     active={sortKey === 'display_name'}
@@ -384,7 +382,7 @@ export function StudentsPage() {
                   />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-[#EDEDF0]/[0.05]">
                 {pageRows.map((s, idx) => {
                   const rowNum = (safePage - 1) * pageSize + idx + 1
                   const st = getStatusMeta(s.status)
@@ -394,22 +392,22 @@ export function StudentsPage() {
                     <tr
                       key={s.username}
                       onClick={() => setSelectedStudent(s)}
-                      className={`cursor-pointer transition-colors hover:bg-white/[0.03] ${
-                        isArchived ? 'opacity-75 hover:opacity-100' : ''
+                      className={`cursor-pointer transition-colors hover:bg-[#EDEDF0]/[0.025] ${
+                        isArchived ? 'opacity-70 hover:opacity-100' : ''
                       }`}
                     >
-                      <td className="px-4 py-3 font-mono text-[11px] text-[#6E737D]">
+                      <td className="hidden px-4 py-3 tabular-nums text-[11px] text-[#55555F] sm:table-cell">
                         {rowNum}
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-[#F7F8F8]">
+                      <td className="px-3 py-3 sm:px-4">
+                        <div className="font-medium text-[#EDEDF0]">
                           {s.display_name}
                         </div>
-                        <div className="font-mono text-[11px] text-[#6E737D]">
+                        <div className="text-[11px] text-[#55555F]">
                           {isProtectedUser(s) ? '••••••••' : s.username}
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono text-[11px] text-[#D0D6E0]">
+                      <td className="px-2.5 py-3 text-[11px] text-[#C8C8D2] sm:px-4">
                         {(s.section_name || '—').replace('Class ', '')}
                       </td>
                       <td className="hidden px-4 py-3 sm:table-cell">
@@ -425,13 +423,13 @@ export function StudentsPage() {
                           <Badge variant="positive">Active</Badge>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-[#F7F8F8]">
+                      <td className="px-2.5 py-3 text-right font-semibold tabular-nums text-[#EDEDF0] sm:px-4">
                         {score.toLocaleString()}
                       </td>
-                      <td className="hidden px-4 py-3 text-right font-mono tabular-nums text-amber-400 md:table-cell">
+                      <td className="hidden px-4 py-3 text-right tabular-nums text-amber-400 md:table-cell">
                         {(s.coins || 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#818CF8]">
+                      <td className="px-3 py-3 text-right tabular-nums text-[#A5B4FC] sm:px-4">
                         {(s.gems || 0).toLocaleString()}
                       </td>
                     </tr>
@@ -445,8 +443,8 @@ export function StudentsPage() {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-[#8A8F98]">
-          <span className="font-mono">
+        <div className="flex items-center justify-between text-xs text-[#8B8B96]">
+          <span className="tabular-nums">
             Page {safePage} of {totalPages}
           </span>
           <div className="flex items-center gap-1.5">
@@ -491,21 +489,22 @@ function SortTh({
   onClick: () => void
 }) {
   return (
-    <th
-      onClick={onClick}
-      className={`cursor-pointer select-none px-4 py-3 transition-colors hover:text-[#D0D6E0] ${
-        align === 'right' ? 'text-right' : 'text-left'
-      } ${active ? 'text-[#F7F8F8]' : ''} ${className}`}
-    >
-      <span className="inline-flex items-center gap-1">
-        {label}
+    <th className={`px-2.5 py-3 sm:px-4 ${align === 'right' ? 'text-right' : ''} ${className}`}>
+      <button
+        type="button"
+        onClick={onClick}
+        className={`inline-flex items-center gap-1 font-medium transition-colors hover:text-[#EDEDF0] cursor-pointer ${
+          active ? 'text-[#EDEDF0]' : 'text-[#55555F]'
+        }`}
+      >
+        <span>{label}</span>
         {active &&
           (desc ? (
-            <ArrowDown className="h-3 w-3 text-[#5E6AD2]" />
+            <ArrowDown className="h-3 w-3 text-[#6366F1]" />
           ) : (
-            <ArrowUp className="h-3 w-3 text-[#5E6AD2]" />
+            <ArrowUp className="h-3 w-3 text-[#6366F1]" />
           ))}
-      </span>
+      </button>
     </th>
   )
 }

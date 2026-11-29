@@ -53,19 +53,19 @@ export function CommandPalette() {
   return (
     <Dialog.Root open={cmdOpen} onOpenChange={setCmdOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-[18%] z-50 w-[94vw] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl border border-white/[0.1] bg-[#111214]/95 backdrop-blur-xl shadow-2xl shadow-black/80 focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm" />
+        <Dialog.Content className="fixed left-1/2 top-[16%] z-50 w-[94vw] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl border border-[#EDEDF0]/12 bg-[#0E0E13]/95 backdrop-blur-xl shadow-2xl shadow-black/90 focus:outline-none">
           <Dialog.Title className="sr-only">Command Palette</Dialog.Title>
           <Command shouldFilter={false} className="flex flex-col">
-            <div className="flex items-center gap-2.5 border-b border-white/[0.07] px-4 py-3">
-              <Search className="h-4 w-4 text-[#8A8F98]" />
+            <div className="flex items-center gap-2.5 border-b border-[#EDEDF0]/[0.07] px-4 py-3.5">
+              <Search className="h-4 w-4 text-[#8B8B96]" />
               <Command.Input
                 value={query}
                 onValueChange={setQuery}
-                placeholder="Search students, usernames, sections, or jump to a view…"
-                className="w-full bg-transparent text-sm text-[#F7F8F8] placeholder:text-[#6E737D] focus:outline-none"
+                placeholder="Search students, sections, or jump to a view…"
+                className="w-full bg-transparent text-sm text-[#EDEDF0] placeholder:text-[#55555F] focus:outline-none"
               />
-              <kbd className="rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-[#8A8F98]">
+              <kbd className="rounded-md border border-[#EDEDF0]/[0.08] bg-[#EDEDF0]/[0.04] px-1.5 py-0.5 text-[10px] font-medium text-[#8B8B96]">
                 ESC
               </kbd>
             </div>
@@ -73,7 +73,7 @@ export function CommandPalette() {
             <Command.List className="max-h-[360px] overflow-y-auto p-2">
               <Command.Group
                 heading="Navigation"
-                className="px-2 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#6E737D]"
+                className="px-2.5 py-1.5 text-[11px] font-medium text-[#55555F]"
               >
                 <CmdItem
                   icon={<LayoutDashboard className="h-3.5 w-3.5" />}
@@ -99,7 +99,7 @@ export function CommandPalette() {
 
               <Command.Group
                 heading="Workspace Actions"
-                className="px-2 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#6E737D]"
+                className="px-2.5 py-1.5 text-[11px] font-medium text-[#55555F]"
               >
                 <CmdItem
                   icon={<Building2 className="h-3.5 w-3.5" />}
@@ -112,12 +112,12 @@ export function CommandPalette() {
                 />
                 <CmdItem
                   icon={<Download className="h-3.5 w-3.5" />}
-                  label={`Export ${school.toUpperCase()} Students CSV`}
+                  label={`Export ${school === 'dpshar' ? 'DPS Harni' : 'Cygnus'} Students CSV`}
                   onSelect={() =>
                     closeAndRun(() =>
                       exportStudentsCSV(
                         schoolStudents,
-                        `acad_INFO-${school}.csv`,
+                        `acadinfo-${school}.csv`,
                       ),
                     )
                   }
@@ -127,7 +127,7 @@ export function CommandPalette() {
               {matchedStudents.length > 0 && (
                 <Command.Group
                   heading={query ? 'Matching Students' : 'Quick Student Lookup'}
-                  className="px-2 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#6E737D]"
+                  className="px-2.5 py-1.5 text-[11px] font-medium text-[#55555F]"
                 >
                   {matchedStudents.map((s) => {
                     const st = getStatusMeta(s.status)
@@ -144,24 +144,24 @@ export function CommandPalette() {
                             setSelectedStudent(s)
                           })
                         }
-                        className="flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs text-[#D0D6E0] aria-selected:bg-white/[0.07] aria-selected:text-white"
+                        className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-xs text-[#C8C8D2] aria-selected:bg-[#EDEDF0]/[0.07] aria-selected:text-white"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="truncate font-medium text-[#F7F8F8]">
+                          <span className="truncate font-medium text-[#EDEDF0]">
                             {s.display_name}
                           </span>
-                          <span className="font-mono text-[11px] text-[#8A8F98]">
+                          <span className="text-[11px] text-[#8B8B96]">
                             {isProtectedUser(s) ? '••••••••' : s.username}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="font-mono text-[11px] text-[#8A8F98]">
+                          <span className="text-[11px] text-[#8B8B96]">
                             {(s.section_name || '').replace('Class ', '')}
                           </span>
                           {st.tone !== 'active' && (
                             <Badge variant="caution">{st.label}</Badge>
                           )}
-                          <ArrowRight className="h-3 w-3 text-[#6E737D]" />
+                          <ArrowRight className="h-3 w-3 text-[#55555F]" />
                         </div>
                       </Command.Item>
                     )
@@ -188,9 +188,9 @@ function CmdItem({
   return (
     <Command.Item
       onSelect={onSelect}
-      className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-[#D0D6E0] aria-selected:bg-white/[0.07] aria-selected:text-white"
+      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-[#C8C8D2] aria-selected:bg-[#EDEDF0]/[0.07] aria-selected:text-white"
     >
-      <span className="text-[#8A8F98]">{icon}</span>
+      <span className="text-[#8B8B96]">{icon}</span>
       <span>{label}</span>
     </Command.Item>
   )

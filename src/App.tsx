@@ -56,7 +56,7 @@ function WorkspaceRouter() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="fixed bottom-5 right-5 z-50 rounded-xl border border-white/[0.12] bg-[#141516]/95 px-3.5 py-2 font-mono text-xs text-[#F7F8F8] shadow-xl backdrop-blur-md"
+            className="fixed bottom-5 right-5 z-50 rounded-full border border-[#EDEDF0]/15 bg-[#111116]/95 px-4 py-2 text-xs font-medium text-[#EDEDF0] shadow-xl backdrop-blur-md"
           >
             {toastMessage}
           </motion.div>

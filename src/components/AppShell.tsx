@@ -12,6 +12,7 @@ import {
 import { useWorkspace } from '@/context/WorkspaceContext'
 import { cn, formatRelativeTime } from '@/lib/utils'
 import type { AppView, SchoolCode } from '@/types/acad'
+import { BrandLogo } from './BrandLogo'
 
 const SCHOOLS: Array<{ code: SchoolCode; label: string }> = [
   { code: 'dpshar', label: 'DPS Harni' },
@@ -66,32 +67,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ]
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-3.5">
-      <div className="space-y-4">
-        {/* Brand */}
-        <div className="flex items-center justify-between px-2 pt-1">
+    <div className="flex h-full flex-col justify-between p-4">
+      <div className="space-y-5">
+        {/* Brand (desktop sidebar only — mobile header already shows it) */}
+        <div className="hidden items-center justify-between px-1.5 pt-1 md:flex">
           <button
             type="button"
             onClick={() => {
               setView('landing')
               setMobileNavOpen(false)
             }}
-            className="flex items-center gap-2.5 text-left cursor-pointer group"
+            className="text-left cursor-pointer transition-opacity hover:opacity-85"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[#5E6AD2]/40 bg-[#5E6AD2]/15">
-              <span className="h-2 w-2 rounded-full bg-[#5E6AD2]" />
-            </span>
-            <span className="font-mono text-xs font-semibold tracking-wider text-[#F7F8F8] group-hover:text-white">
-              acad_INFO
-            </span>
+            <BrandLogo size="sm" />
           </button>
-          <span className="rounded border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-[#8A8F98]">
-            v5.0
-          </span>
         </div>
 
         {/* School Switcher */}
-        <div className="relative grid grid-cols-2 rounded-xl border border-white/[0.07] bg-[#08090A] p-1">
+        <div className="relative grid grid-cols-2 rounded-full border border-[#EDEDF0]/[0.08] bg-[#050507] p-1">
           {SCHOOLS.map((s) => {
             const active = school === s.code
             return (
@@ -100,15 +93,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setSchool(s.code)}
                 className={cn(
-                  'relative z-10 rounded-lg py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                  active ? 'text-[#F7F8F8]' : 'text-[#8A8F98] hover:text-[#D0D6E0]',
+                  'relative z-10 rounded-full py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                  active ? 'text-[#EDEDF0]' : 'text-[#8B8B96] hover:text-[#C8C8D2]',
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="school-pill"
-                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-lg border border-white/[0.08] bg-[#18191D]"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 -z-10 rounded-full border border-[#EDEDF0]/10 bg-[#14141B]"
                   />
                 )}
                 {s.label}
@@ -124,13 +117,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             setCmdOpen(true)
             setMobileNavOpen(false)
           }}
-          className="flex w-full items-center justify-between rounded-xl border border-white/[0.07] bg-[#0F1011] px-3 py-2 text-xs text-[#8A8F98] transition-colors hover:border-white/[0.14] hover:text-[#D0D6E0] cursor-pointer"
+          className="flex w-full items-center justify-between rounded-xl border border-[#EDEDF0]/[0.07] bg-[#0B0B0F] px-3 py-2 text-xs text-[#8B8B96] transition-colors hover:border-[#EDEDF0]/[0.15] hover:text-[#EDEDF0] cursor-pointer"
         >
           <span className="flex items-center gap-2">
             <Search className="h-3.5 w-3.5" />
             Quick search…
           </span>
-          <kbd className="rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px]">
+          <kbd className="rounded-md border border-[#EDEDF0]/[0.08] bg-[#EDEDF0]/[0.04] px-1.5 py-0.5 text-[10px] font-medium text-[#8B8B96]">
             ⌘K
           </kbd>
         </button>
@@ -148,17 +141,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   setMobileNavOpen(false)
                 }}
                 className={cn(
-                  'relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors cursor-pointer',
+                  'relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer',
                   active
-                    ? 'bg-white/[0.07] text-[#F7F8F8]'
-                    : 'text-[#8A8F98] hover:bg-white/[0.03] hover:text-[#D0D6E0]',
+                    ? 'text-[#EDEDF0]'
+                    : 'text-[#8B8B96] hover:bg-[#EDEDF0]/[0.03] hover:text-[#EDEDF0]',
                 )}
               >
-                <span className={active ? 'text-[#818CF8]' : 'text-[#6E737D]'}>
+                {active && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 -z-10 rounded-xl border border-[#EDEDF0]/[0.08] bg-[#121218]"
+                  />
+                )}
+                <span className={active ? 'text-[#6366F1]' : 'text-[#55555F]'}>
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
-                <span className="ml-auto font-mono text-[11px] tabular-nums text-[#6E737D]">
+                <span className="ml-auto text-[11px] tabular-nums text-[#55555F]">
                   {item.count.toLocaleString()}
                 </span>
               </button>
@@ -167,15 +167,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </div>
 
-      {/* Footer — sync status only */}
+      {/* Footer — sync status */}
       {meta?.last_updated && (
-        <div className="border-t border-white/[0.07] pt-3">
-          <div className="flex items-center justify-between px-2 font-mono text-[10px] text-[#6E737D]">
-            <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" />
-              SYNCED
+        <div className="border-t border-[#EDEDF0]/[0.07] pt-3">
+          <div className="flex items-center justify-between px-2 text-[11px] text-[#8B8B96]">
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Archive synced
             </span>
-            <span>{formatRelativeTime(meta.last_updated)}</span>
+            <span className="tabular-nums text-[#55555F]">
+              {formatRelativeTime(meta.last_updated)}
+            </span>
           </div>
         </div>
       )}
@@ -183,27 +185,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   )
 
   return (
-    <div className="min-h-screen bg-[#08090A] text-[#F7F8F8]">
+    <div className="min-h-screen bg-[#050507] text-[#EDEDF0]">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[236px] border-r border-white/[0.07] bg-[#0B0C0E] md:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] border-r border-[#EDEDF0]/[0.07] bg-[#08080C] md:block">
         {sidebarContent}
       </aside>
 
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.07] bg-[#0B0C0E]/90 px-4 py-3 backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#EDEDF0]/[0.07] bg-[#050507]/90 px-4 py-3 backdrop-blur-xl md:hidden">
         <button
           type="button"
           onClick={() => setView('landing')}
-          className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#F7F8F8]"
+          className="cursor-pointer"
         >
-          <span className="h-2 w-2 rounded-full bg-[#5E6AD2]" />
-          acad_INFO
+          <BrandLogo size="sm" />
         </button>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setCmdOpen(true)}
-            className="rounded-lg border border-white/[0.08] bg-[#141517] p-2 text-[#8A8F98]"
+            className="rounded-full border border-[#EDEDF0]/[0.08] bg-[#111116] p-2 text-[#8B8B96]"
             aria-label="Search"
           >
             <Search className="h-4 w-4" />
@@ -211,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setMobileNavOpen((v) => !v)}
-            className="rounded-lg border border-white/[0.08] bg-[#141517] p-2 text-[#D0D6E0]"
+            className="rounded-full border border-[#EDEDF0]/[0.08] bg-[#111116] p-2 text-[#EDEDF0]"
             aria-label="Toggle menu"
           >
             {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -221,14 +222,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Drawer */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 top-[53px] z-40 bg-[#0B0C0E] md:hidden">
+        <div className="fixed inset-0 top-[53px] z-40 bg-[#08080C] md:hidden">
           {sidebarContent}
         </div>
       )}
 
       {/* Main Content */}
-      <main className="md:pl-[236px]">
-        <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-8 sm:py-8">
+      <main className="md:pl-[240px]">
+        <div className="mx-auto max-w-[1220px] px-4 py-6 sm:px-9 sm:py-9">
           {children}
         </div>
       </main>
