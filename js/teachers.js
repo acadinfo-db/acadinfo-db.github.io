@@ -24,10 +24,10 @@ function renderAll() {
     sum + ((t.classes && t.classes.total_class_count) || 0), 0);
 
     const statData = [
-        { val: teachers.length, label: 'Teachers found' },
+        { val: teachers.length, label: teachers.length === 1 ? 'Teacher found' : 'Teachers found' },
         { val: cracked, label: 'Credentials cracked' },
         { val: locked, label: 'Locked' },
-        { val: totalClasses, label: 'Class assignments' },
+        { val: totalClasses, label: totalClasses === 1 ? 'Class assignment' : 'Class assignments' },
     ];
 
     const statsEl = document.getElementById('teacher-stats');

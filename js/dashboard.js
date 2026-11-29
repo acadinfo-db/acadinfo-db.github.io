@@ -46,16 +46,17 @@ function renderAll() {
     }
 
     /* ── Stats (computed live) ─────────────────────── */
-    const active = students.filter(s => (s.gems || 0) > 0 || (s.coins || 0) > 0).length;
-    const inactive = students.length - active;
+    const active = students.filter(s => (s.status || 'active') === 'active').length;
+    const archived = students.length - active;
+    const engaged = students.filter(s => (s.gems || 0) > 0 || (s.coins || 0) > 0).length;
     const withPhone = students.filter(s => s.phone_number).length;
 
     const statData = [
-        { val: students.length, label: 'Students' },
-        { val: teachers.length, label: 'Teachers found' },
-        { val: teachers.filter(t => t.password_found).length, label: 'Cracked' },
-        { val: active, label: 'Active users' },
-        { val: inactive, label: 'Inactive' },
+        { val: students.length, label: 'Tracked' },
+        { val: active, label: 'Active now' },
+        { val: archived, label: 'Archived' },
+        { val: teachers.length, label: teachers.length === 1 ? 'Teacher found' : 'Teachers found' },
+        { val: engaged, label: 'With activity' },
         { val: withPhone, label: 'With phone' },
     ];
 

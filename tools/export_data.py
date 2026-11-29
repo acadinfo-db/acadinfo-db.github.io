@@ -32,6 +32,12 @@ OUTPUT_DIR = os.environ.get(
     "OUTPUT_DIR",
     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 )
+PREV_JSON_PATH = os.environ.get(
+    "PREV_JSON_PATH",
+    os.path.join(OUTPUT_DIR, "students.json")
+)
+FAILURES_PATH = os.environ.get("FAILURES_PATH", "")
+VALID_USERNAMES_PATH = os.environ.get("VALID_USERNAMES_PATH", "")
 
 DROP_FIELDS = {"whatsapp_number", "profile_url", "dob", "age"}
 DUMMY_EMAIL_RE = re.compile(r"dummy", re.IGNORECASE)
@@ -174,6 +180,73 @@ def export_students():
     return students
 
 
+def merge_with_previous(current_students: list[dict]) -> list[dict]:
+    """
+    Merge freshly scraped students with previous students.json so removed,
+    unreachable, or password-changed accounts are retained with lifecycle metadata.
+    """
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    prev_by_user: dict[str, dict] = {}
+    if PREV_JSON_PATH and os.path.exists(PREV_JSON_PATH):
+        try:
+            with open(PREV_JSON_PATH, encoding="utf-8") as f:
+                for rec in json.load(f):
+                    u = rec.get("username")
+                    if u:
+                        prev_by_user[u] = rec
+        except Exception as exc:
+            print(f"  ⚠ Could not read previous JSON ({PREV_JSON_PATH}): {exc}")
+
+    failures: dict[str, dict] = {}
+    if FAILURES_PATH and os.path.exists(FAILURES_PATH):
+        try:
+            with open(FAILURES_PATH, encoding="utf-8") as f:
+                failures = json.load(f)
+        except Exception as exc:
+            print(f"  ⚠ Could not read failures JSON ({FAILURES_PATH}): {exc}")
+
+    valid_usernames: set[str] | None = None
+    if VALID_USERNAMES_PATH and os.path.exists(VALID_USERNAMES_PATH):
+        try:
+            with open(VALID_USERNAMES_PATH, encoding="utf-8") as f:
+                valid_usernames = {line.strip() for line in f if line.strip()}
+        except Exception:
+            valid_usernames = None
+
+    merged: dict[str, dict] = {}
+
+    for s in current_students:
+        u = s["username"]
+        prev = prev_by_user.get(u, {})
+        s["status"] = "active"
+        s["first_seen"] = prev.get("first_seen") or now_iso
+        s["last_seen"] = now_iso
+        s["consecutive_failures"] = 0
+        merged[u] = s
+
+    for u, prev in prev_by_user.items():
+        if u in merged:
+            continue
+        rec = dict(prev)
+        fail_info = failures.get(u)
+        if fail_info:
+            cat = fail_info.get("category")
+            rec["status"] = "password_changed" if cat == "auth_failed" else "unreachable"
+        elif valid_usernames is not None and u not in valid_usernames:
+            rec["status"] = "removed"
+        else:
+            prev_status = rec.get("status")
+            rec["status"] = prev_status if prev_status and prev_status != "active" else "unreachable"
+
+        rec["first_seen"] = rec.get("first_seen") or now_iso
+        rec["last_seen"] = rec.get("last_seen") or now_iso
+        rec["consecutive_failures"] = (rec.get("consecutive_failures") or 0) + 1
+        merged[u] = rec
+
+    return sorted(merged.values(), key=lambda r: r.get("username", ""))
+
+
 def export_teachers():
     teachers = []
     if os.path.exists(TEACHERS_PATH):
@@ -219,9 +292,12 @@ def export_teachers():
 
 
 def compute_meta(students, teachers):
+    active_all = [s for s in students if s.get("status", "active") == "active"]
     m = {
         "last_updated": datetime.now(timezone.utc).isoformat(),
         "total_students": len(students),
+        "active_students": len(active_all),
+        "archived_students": len(students) - len(active_all),
     }
 
     schools_map = {}
@@ -265,9 +341,12 @@ def compute_meta(students, teachers):
         gems = [s.get("gems") or 0 for s in ss]
         coins = [s.get("coins") or 0 for s in ss]
         school_teachers = [t for t in teachers if t.get("school") == code]
+        school_active = sum(1 for s in ss if s.get("status", "active") == "active")
 
         m["school_stats"][code] = {
             "total_students": len(ss),
+            "active_students": school_active,
+            "archived_students": len(ss) - school_active,
             "class_counts": dict(sorted(cc.items())),
             "section_counts": dict(sorted(sc.items())),
             "gender_counts": gc,
@@ -320,16 +399,20 @@ def main():
     print(f"  Explored: {EXPLORED_PATH}")
     print(f"  Output:   {OUTPUT_DIR}\n")
 
-    students = export_students()
-    if not students:
+    scraped_students = export_students()
+    if not scraped_students:
         print("  ✗ No students exported. Check DB_PATH.")
         return
+
+    students = merge_with_previous(scraped_students)
+    active_ct = sum(1 for s in students if s.get("status") == "active")
+    archived_ct = len(students) - active_ct
 
     p = os.path.join(OUTPUT_DIR, "students.json")
     with open(p, "w", encoding="utf-8") as f:
         json.dump(students, f, ensure_ascii=False)
     size_kb = os.path.getsize(p) / 1024
-    print(f"  ✓ students.json  → {len(students):,} records  ({size_kb:.0f} KB)")
+    print(f"  ✓ students.json  → {len(students):,} records ({active_ct:,} active, {archived_ct:,} archived)  ({size_kb:.0f} KB)")
 
     dot_names = sum(1 for s in students if s.get("first_name") in (".", "..", "-", "_"))
     nulled_emails = sum(1 for s in students if s.get("email") is None)

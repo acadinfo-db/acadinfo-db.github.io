@@ -279,17 +279,17 @@ thead th {
     font-size: 0.6875rem;
     font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--text-4);
+    letter-spacing: 0.06em;
+    color: var(--text-3);
     text-align: left;
-    padding: 0 12px 10px;
+    padding: 0 6px 10px;
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
 }
 
 tbody td {
-    padding: 10px 12px;
-    font-size: 0.8125rem;
+    padding: 8px 6px;
+    font-size: 0.78125rem;
     border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
@@ -389,8 +389,7 @@ th.sortable.sort-desc::after { transform: rotate(180deg); }
 }
 
 .search-input {
-    flex: 1;
-    min-width: 200px;
+    width: 100%;
     padding: 10px 14px 10px 38px;
     font-size: 0.8125rem;
     font-family: var(--font-sans);
@@ -401,7 +400,7 @@ th.sortable.sort-desc::after { transform: rotate(180deg); }
     transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 
-.search-input::placeholder { color: var(--text-4); }
+.search-input::placeholder { color: var(--text-3); }
 
 .search-input:focus {
     border-color: var(--accent-dim);
@@ -411,8 +410,8 @@ th.sortable.sort-desc::after { transform: rotate(180deg); }
 
 .search-wrap {
     position: relative;
-    flex: 1;
-    min-width: 200px;
+    flex: 1 1 260px;
+    min-width: 240px;
 }
 
 .search-icon {
@@ -420,23 +419,19 @@ th.sortable.sort-desc::after { transform: rotate(180deg); }
     left: 13px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--text-4);
+    color: var(--text-3);
     pointer-events: none;
     font-size: 0.8125rem;
 }
 
 .filter-select {
-    padding: 10px 32px 10px 12px;
+    padding: 10px 12px;
     font-size: 0.75rem;
     font-family: var(--font-sans);
     color: var(--text-2);
-    background: var(--bg-surface-1);
+    background-color: var(--bg-surface-1);
     border: 1px solid var(--border);
     border-radius: var(--radius-s);
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234A4A55' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
     transition: border-color var(--dur-fast) var(--ease);
 }
 
@@ -902,7 +897,7 @@ th.sortable.sort-desc::after { transform: rotate(180deg); }
 
 @media (max-width: 768px) {
     .filter-bar { flex-direction: column; align-items: stretch; }
-    .search-wrap { min-width: 100%; }
+    .search-wrap { flex: 0 0 auto; width: 100%; min-width: 100%; }
     .filter-select { width: 100%; }
     .pagination { flex-direction: column; gap: var(--s2); }
     .stat-row { grid-template-columns: repeat(2, 1fr); }
@@ -910,4 +905,54 @@ th.sortable.sort-desc::after { transform: rotate(180deg); }
     .teacher-header { flex-direction: column; }
     .reveal-bar { flex-direction: column; gap: 10px; text-align: center; }
     .pin-modal { width: 90vw; padding: 28px; }
+}
+
+/* ── Archive / Lifecycle Status Badges ────────────── */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: rgba(16, 185, 129, 0.10);
+    color: var(--positive);
+}
+
+.status-badge.archived,
+.status-badge.removed,
+.status-badge.unreachable,
+.status-badge.password_changed {
+    background: rgba(245, 158, 11, 0.10);
+    color: var(--caution);
+}
+
+.status-badge.removed {
+    background: rgba(239, 68, 68, 0.10);
+    color: var(--negative);
+}
+
+tr.row-archived {
+    opacity: 0.72;
+}
+
+tr.row-archived:hover {
+    opacity: 0.95;
+}
+
+.cell-email {
+    display: inline-block;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
 }

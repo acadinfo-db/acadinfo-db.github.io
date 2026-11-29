@@ -180,8 +180,22 @@ function sortBy(arr, key, desc = false) {
         let vb = b[key] ?? (desc ? -Infinity : Infinity);
         if (typeof va === 'string') va = va.toLowerCase();
         if (typeof vb === 'string') vb = vb.toLowerCase();
+        if (va === vb) return 0;
         return desc ? (vb > va ? 1 : -1) : (va > vb ? 1 : -1);
     });
+}
+
+function pluralize(n, singular, plural) {
+    return `${n.toLocaleString()} ${n === 1 ? singular : (plural || singular + 's')}`;
+}
+
+function formatShortDate(iso) {
+    if (!iso) return '';
+    try {
+        return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    } catch (_) {
+        return '';
+    }
 }
 
 function exportCSV(data, filename) {

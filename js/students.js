@@ -9,6 +9,7 @@
 
     let state = {
         query: '',
+        statusFilter: '',
         classFilter: '',
         sectionFilter: '',
         genderFilter: '',
@@ -63,6 +64,9 @@
             applyAndRender();
         }, 200));
 
+        document.getElementById('filter-status').addEventListener('change', e => {
+            state.statusFilter = e.target.value; state.page = 1; applyAndRender();
+        });
         document.getElementById('filter-class').addEventListener('change', e => {
             state.classFilter = e.target.value; state.page = 1; applyAndRender();
         });
@@ -82,8 +86,9 @@
 
 
     function resetFilters() {
-        state = { ...state, query: '', classFilter: '', sectionFilter: '', genderFilter: '', page: 1 };
+        state = { ...state, query: '', statusFilter: '', classFilter: '', sectionFilter: '', genderFilter: '', page: 1 };
         const s = document.getElementById('search'); if (s) s.value = '';
+        const st = document.getElementById('filter-status'); if (st) st.value = '';
         document.getElementById('filter-class').value = '';
         document.getElementById('filter-section').value = '';
         document.getElementById('filter-gender').value = '';
@@ -93,8 +98,13 @@
     function applyAndRender() {
         let list = SCHOOL.students();
 
+        if (state.statusFilter === 'active') {
+            list = list.filter(s => (s.status || 'active') === 'active');
+        } else if (state.statusFilter === 'archived') {
+            list = list.filter(s => (s.status || 'active') !== 'active');
+        }
         if (state.query) list = list.filter(s => searchStudent(s, state.query));
-        if (state.classFilter) list = list.filter(s => String(s.class_num) === state.classFilter);
+        if (state.classFilter) list = list.filter(s => String(s.class_num) === String(state.classFilter));
         if (state.sectionFilter) list = list.filter(s => s.section_name === 'Class ' + state.sectionFilter);
         if (state.genderFilter) list = list.filter(s => s.gender === state.genderFilter);
 
@@ -178,7 +188,7 @@
                     ? `<span class="mono censored-val ${triggerClass}" style="cursor:pointer;" title="Click to reveal">${censorPhone(phoneVal)}</span>`
                     : '<span class="detail-tag no-data">—</span>';
                 emailHtml = emailVal
-                    ? `<span class="mono censored-val ${triggerClass}" style="font-size:0.6875rem;cursor:pointer;" title="Click to reveal">${censorEmail(emailVal)}</span>`
+                    ? `<span class="mono cell-email censored-val ${triggerClass}" style="font-size:0.6875rem;cursor:pointer;" title="Click to reveal">${censorEmail(emailVal)}</span>`
                     : '<span class="detail-tag no-data">—</span>';
             } else {
                 // Normal or Revealed state
@@ -186,14 +196,29 @@
                     ? `<span class="mono" style="cursor:pointer;" data-copy="${esc(phoneVal)}" title="Click to copy">${esc(phoneVal)}</span>`
                     : '<span class="detail-tag no-data">—</span>';
                 emailHtml = emailVal
-                    ? `<span class="mono" style="font-size:0.6875rem;cursor:pointer;" data-copy="${esc(emailVal)}" title="Click to copy">${esc(emailVal)}</span>`
+                    ? `<span class="mono cell-email" style="font-size:0.6875rem;cursor:pointer;" data-copy="${esc(emailVal)}" title="${esc(emailVal)} (Click to copy)">${esc(emailVal)}</span>`
                     : '<span class="detail-tag no-data">—</span>';
             }
 
+            const status = s.status || 'active';
+            const isArchived = status !== 'active';
+            let statusBadge = '';
+            if (isArchived) {
+                const labelMap = {
+                    password_changed: 'Pwd Changed',
+                    unreachable: 'Unreachable',
+                    removed: 'Removed',
+                    archived: 'Archived',
+                };
+                const seen = formatShortDate(s.last_seen);
+                const lbl = labelMap[status] || 'Archived';
+                statusBadge = `<span class="status-badge ${esc(status)}" title="Last seen ${esc(s.last_seen || '')}">${lbl}${seen ? ' · ' + seen : ''}</span>`;
+            }
+
             return `
-            <tr class="fade-enter" style="animation-delay:${Math.min(i, 15) * 20}ms">
+            <tr class="fade-enter ${isArchived ? 'row-archived' : ''}" style="animation-delay:${Math.min(i, 15) * 20}ms">
             <td><span class="mono" style="color:var(--text-4)">${idx}</span></td>
-            <td><span class="name-primary" style="cursor:pointer;" data-copy="${esc(displayName(s))}" title="Click to copy">${displayName(s)}</span></td>
+            <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="name-primary" style="cursor:pointer;" data-copy="${esc(displayName(s))}" title="Click to copy">${displayName(s)}</span>${statusBadge}</div></td>
             <td><span class="student-username" style="cursor:pointer;" data-copy="${esc(s.username)}" title="Click to copy">${esc(s.username)}</span></td>
             <td><span class="student-section">${esc(section)}</span></td>
             <td>${renderGenderCell(s.gender)}</td>

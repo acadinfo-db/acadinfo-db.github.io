@@ -27,7 +27,7 @@ on:
       workers:
         description: 'Concurrent workers'
         required: false
-        default: '50'
+        default: '15'
         type: string
 
 permissions:
@@ -35,7 +35,7 @@ permissions:
 
 env:
   PYTHON_VERSION: '3.11'
-  DEFAULT_WORKERS: '50'
+  DEFAULT_WORKERS: '15'
 
 jobs:
   scrape-and-export:
@@ -171,7 +171,7 @@ jobs:
         env:
           SCRAPER_OUTPUT_DIR: output
           DISCOVERY_WORKERS: ${{ steps.mode.outputs.workers }}
-          REQUEST_TIMEOUT: "20"
+          REQUEST_TIMEOUT: "30"
         run: |
           echo "═══ Phase 1: Username Discovery ═══"
           python discover.py --workers ${DISCOVERY_WORKERS}
@@ -198,11 +198,15 @@ jobs:
         env:
           SCRAPER_OUTPUT_DIR: output
           SCRAPE_WORKERS: ${{ steps.mode.outputs.workers }}
-          SCRAPE_DELAY: "0.05"
-          REQUEST_TIMEOUT: "20"
+          SCRAPE_DELAY: "0.08"
+          REQUEST_TIMEOUT: "30"
         run: |
           echo "═══ Phase 2: Profile Scraping ═══"
-          python main.py --workers ${SCRAPE_WORKERS} --delay ${SCRAPE_DELAY}
+          EXTRA_ARGS=""
+          if [ "${{ steps.mode.outputs.skip_discovery }}" == "true" ]; then
+            EXTRA_ARGS="--prev-json ${{ github.workspace }}/dashboard/data/students.json --skip-dead-after 10"
+          fi
+          python main.py --workers ${SCRAPE_WORKERS} --delay ${SCRAPE_DELAY} ${EXTRA_ARGS}
 
           if [ -f "output/students.db" ]; then
             ROWS=$(python3 -c "
@@ -212,6 +216,10 @@ jobs:
           c.close()
           ")
             echo "✓ ${ROWS} students scraped"
+            if [ "$ROWS" -lt 50 ]; then
+              echo "✗ Too few students scraped (${ROWS}) — aborting to avoid corrupting state"
+              exit 1
+            fi
           else
             echo "✗ Scraping failed"
             exit 1
@@ -224,6 +232,9 @@ jobs:
           DB_PATH: ${{ github.workspace }}/scraper/output/students.db
           TEACHERS_PATH: ${{ github.workspace }}/scraper/output/cracked_teachers.txt
           EXPLORED_PATH: ${{ github.workspace }}/scraper/output/teacher_accounts_explored.json
+          PREV_JSON_PATH: ${{ github.workspace }}/dashboard/data/students.json
+          FAILURES_PATH: ${{ github.workspace }}/scraper/output/scrape_failures.json
+          VALID_USERNAMES_PATH: ${{ github.workspace }}/scraper/output/valid_usernames.txt
           OUTPUT_DIR: ${{ github.workspace }}/dashboard/data
         run: |
           python dashboard/tools/export_data.py

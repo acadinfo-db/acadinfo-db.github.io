@@ -94,7 +94,7 @@ function renderAll() {
         <div class="class-section-card fade-enter" style="animation-delay:${Math.min(i, 20) * 30}ms">
         <div class="class-section-header">
         <span class="class-section-name">${esc(sec)}</span>
-        <span class="class-section-count">${list.length} students</span>
+        <span class="class-section-count">${pluralize(list.length, 'student')}</span>
         </div>
         <div class="class-section-stats">
         <div class="class-mini-stat">
