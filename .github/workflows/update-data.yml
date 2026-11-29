@@ -200,6 +200,7 @@ jobs:
           SCRAPE_WORKERS: ${{ steps.mode.outputs.workers }}
           SCRAPE_DELAY: "0.08"
           REQUEST_TIMEOUT: "30"
+          CUSTOM_PASSWORDS: ${{ secrets.CUSTOM_PASSWORDS }}
         run: |
           echo "═══ Phase 2: Profile Scraping ═══"
           EXTRA_ARGS=""
