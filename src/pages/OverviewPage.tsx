@@ -294,17 +294,24 @@ export function OverviewPage() {
           </span>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          {sectionEntries.map(([sec, count]) => (
-            <button
-              key={sec}
-              type="button"
-              onClick={() => navigateToStudents({ section: sec })}
-              className="inline-flex items-center gap-2 rounded-full border border-[#EDEDF0]/[0.08] bg-[#111116] px-3.5 py-1.5 text-xs font-medium text-[#C8C8D2] transition-colors hover:border-[#6366F1]/50 hover:bg-[#171720] hover:text-white cursor-pointer"
-            >
-              <span>{sec}</span>
-              <span className="tabular-nums text-[#55555F]">{count}</span>
-            </button>
-          ))}
+          {sectionEntries.map(([sec, count]) => {
+            const [cls, letPart] = sec.split('-')
+            return (
+              <button
+                key={sec}
+                type="button"
+                onClick={() =>
+                  navigateToStudents(
+                    letPart ? { classNum: cls, section: letPart } : { section: sec },
+                  )
+                }
+                className="inline-flex items-center gap-2 rounded-full border border-[#EDEDF0]/[0.08] bg-[#111116] px-3.5 py-1.5 text-xs font-medium text-[#C8C8D2] transition-colors hover:border-[#6366F1]/50 hover:bg-[#171720] hover:text-white cursor-pointer"
+              >
+                <span>{sec}</span>
+                <span className="tabular-nums text-[#55555F]">{count}</span>
+              </button>
+            )
+          })}
         </div>
       </div>
     </motion.div>

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useWorkspace } from '@/context/WorkspaceContext'
-import { exportStudentsCSV, getStatusMeta, isProtectedUser } from '@/lib/utils'
+import { exportStudentsCSV, getStatusMeta, isProtectedUser, studentFuzzyScore } from '@/lib/utils'
 import { Badge } from './ui/badge'
 
 export function CommandPalette() {
@@ -30,18 +30,14 @@ export function CommandPalette() {
   const [query, setQuery] = useState('')
 
   const matchedStudents = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = query.trim()
     if (!q) return students.slice(0, 6)
     return students
-      .filter((s) => {
-        const isProt = isProtectedUser(s)
-        return (
-          s.display_name.toLowerCase().includes(q) ||
-          (!isProt && s.username.toLowerCase().includes(q)) ||
-          (s.section_name && s.section_name.toLowerCase().includes(q))
-        )
-      })
+      .map((s) => ({ s, score: studentFuzzyScore(q, s) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
       .slice(0, 10)
+      .map((x) => x.s)
   }, [students, query])
 
   function closeAndRun(fn: () => void) {

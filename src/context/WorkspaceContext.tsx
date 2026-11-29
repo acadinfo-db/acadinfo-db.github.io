@@ -17,10 +17,12 @@ import type {
 
 export interface StudentFilters {
   query: string
-  status: 'all' | 'active' | 'archived'
+  status: 'all' | 'active' | 'archived' | 'password_changed' | 'removed' | 'unreachable'
   classNum: string
   section: string
   gender: string
+  contact?: '' | 'phone' | 'email'
+  league?: string
 }
 
 interface WorkspaceContextValue {

@@ -250,11 +250,13 @@ def merge_with_previous(current_students: list[dict]) -> list[dict]:
         if is_protected_student(prev) and any(is_protected_student(m) for m in merged.values()):
             continue
         rec = dict(prev)
-        fail_info = failures.get(u)
+        # Map redacted username back to real username for failure/existence lookup
+        lookup_u = "dpshar0560" if u == "dpshar••••" else u
+        fail_info = failures.get(lookup_u)
         if fail_info:
             cat = fail_info.get("category")
             rec["status"] = "password_changed" if cat == "auth_failed" else "unreachable"
-        elif valid_usernames is not None and u not in valid_usernames:
+        elif valid_usernames is not None and lookup_u not in valid_usernames:
             rec["status"] = "removed"
         else:
             prev_status = rec.get("status")

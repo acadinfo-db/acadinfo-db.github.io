@@ -2,11 +2,13 @@ import { motion } from 'framer-motion'
 import {
   ArrowDown,
   ArrowUp,
+  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   Download,
   RotateCcw,
   Search,
+  Sparkles,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useWorkspace } from '@/context/WorkspaceContext'
@@ -17,6 +19,7 @@ import {
   formatShortDate,
   getStatusMeta,
   isProtectedUser,
+  studentFuzzyScore,
 } from '@/lib/utils'
 import type { Student } from '@/types/acad'
 import { Badge } from '@/components/ui/badge'
@@ -29,12 +32,26 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-type SortKey = 'display_name' | 'section_name' | '_score' | 'coins' | 'gems'
+type SortKey =
+  | 'relevance'
+  | 'display_name'
+  | 'section_name'
+  | '_score'
+  | 'coins'
+  | 'gems'
+  | 'total_earned_coins'
+  | 'ally_queries_used'
+  | 'last_seen'
 
-const STATUS_TABS: Array<{ id: 'all' | 'active' | 'archived'; label: string }> = [
+const STATUS_TABS: Array<{
+  id: 'all' | 'active' | 'password_changed' | 'removed' | 'archived'
+  label: string
+}> = [
   { id: 'all', label: 'All' },
   { id: 'active', label: 'Active' },
-  { id: 'archived', label: 'Archived' },
+  { id: 'password_changed', label: 'Pwd Changed' },
+  { id: 'removed', label: 'Removed' },
+  { id: 'archived', label: 'All Archived' },
 ]
 
 export function StudentsPage() {
@@ -48,6 +65,7 @@ export function StudentsPage() {
 
   const [sortKey, setSortKey] = useState<SortKey>('display_name')
   const [sortDesc, setSortDesc] = useState(false)
+  const [fuzzyEnabled, setFuzzyEnabled] = useState(true)
   const [page, setPage] = useState(1)
   const pageSize = 50
 
@@ -63,12 +81,18 @@ export function StudentsPage() {
     [schoolStudents],
   )
 
-  const sections = useMemo(
+  // Separate Section Letters (A, B, C...) independent of Class number
+  const sectionLetters = useMemo(
     () =>
       [
         ...new Set(
           schoolStudents
-            .map((s) => (s.section_name || '').replace('Class ', ''))
+            .map(
+              (s) =>
+                s.section_letter ||
+                (s.section_name || '').replace('Class ', '').split('-')[1] ||
+                '',
+            )
             .filter(Boolean),
         ),
       ].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
@@ -83,61 +107,125 @@ export function StudentsPage() {
     [schoolStudents],
   )
 
+  const leagues = useMemo(
+    () =>
+      [
+        ...new Set(
+          schoolStudents
+            .map((s) => s.curr_league_name)
+            .filter((v): v is string => Boolean(v)),
+        ),
+      ].sort(),
+    [schoolStudents],
+  )
+
   const statusCounts = useMemo(() => {
-    const active = schoolStudents.filter(
-      (s) => (s.status || 'active') === 'active',
-    ).length
+    let active = 0
+    let password_changed = 0
+    let removed = 0
+    for (const s of schoolStudents) {
+      const st = s.status || 'active'
+      if (st === 'active') active++
+      else if (st === 'password_changed') password_changed++
+      else if (st === 'removed') removed++
+    }
     return {
       all: schoolStudents.length,
       active,
+      password_changed,
+      removed,
       archived: schoolStudents.length - active,
     }
   }, [schoolStudents])
 
   const filtered = useMemo(() => {
-    const q = filters.query.trim().toLowerCase()
-    const list = schoolStudents.filter((s) => {
-      const st = s.status || 'active'
-      if (filters.status === 'active' && st !== 'active') return false
-      if (filters.status === 'archived' && st === 'active') return false
-      if (filters.classNum && String(s.class_num) !== filters.classNum)
-        return false
-      if (
-        filters.section &&
-        (s.section_name || '').replace('Class ', '') !== filters.section
-      )
-        return false
-      if (filters.gender && s.gender !== filters.gender) return false
-      if (q) {
-        const isProt = isProtectedUser(s)
-        const hay = [
-          s.display_name,
-          isProt ? null : s.username,
-          s.section_name,
-          isProt ? null : s.email,
-          isProt ? null : s.phone_number,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-        if (!hay.includes(q)) return false
-      }
-      return true
-    })
+    const q = filters.query.trim()
+    const scored: Array<{ student: Student; rel: number }> = []
 
-    return [...list].sort((a, b) => {
-      const val = (item: Student) => {
-        if (sortKey === '_score') return activityScore(item)
-        if (sortKey === 'coins') return item.coins || 0
-        if (sortKey === 'gems') return item.gems || 0
-        return (item[sortKey] || '').toLowerCase()
+    for (const s of schoolStudents) {
+      const st = s.status || 'active'
+      if (filters.status === 'active' && st !== 'active') continue
+      if (filters.status === 'archived' && st === 'active') continue
+      if (filters.status === 'password_changed' && st !== 'password_changed')
+        continue
+      if (filters.status === 'removed' && st !== 'removed') continue
+      if (filters.status === 'unreachable' && st !== 'unreachable') continue
+
+      if (filters.classNum && String(s.class_num) !== filters.classNum)
+        continue
+
+      if (filters.section) {
+        const letter =
+          s.section_letter ||
+          (s.section_name || '').replace('Class ', '').split('-')[1] ||
+          ''
+        const fullSec = (s.section_name || '').replace('Class ', '')
+        if (letter !== filters.section && fullSec !== filters.section) continue
       }
-      const va = val(a)
-      const vb = val(b)
+
+      if (filters.gender && s.gender !== filters.gender) continue
+      if (filters.league && s.curr_league_name !== filters.league) continue
+
+      const isProt = isProtectedUser(s)
+      if (filters.contact === 'phone' && (isProt || !s.phone_number)) continue
+      if (filters.contact === 'email' && (isProt || !s.email)) continue
+
+      let rel = 1
+      if (q) {
+        if (fuzzyEnabled) {
+          rel = studentFuzzyScore(q, s)
+          if (rel <= 0) continue
+        } else {
+          const ql = q.toLowerCase()
+          const hay = [
+            s.display_name,
+            isProt ? null : s.username,
+            s.section_name,
+            s.subjects,
+            isProt ? null : s.email,
+            isProt ? null : s.phone_number,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase()
+          if (!hay.includes(ql)) continue
+        }
+      }
+
+      scored.push({ student: s, rel })
+    }
+
+    const effectiveKey: SortKey =
+      q && sortKey === 'display_name' && !sortDesc ? 'relevance' : sortKey
+
+    scored.sort((a, b) => {
+      if (effectiveKey === 'relevance') {
+        if (b.rel !== a.rel) return b.rel - a.rel
+      }
+      const val = (item: Student): string | number => {
+        if (effectiveKey === '_score') return activityScore(item)
+        if (effectiveKey === 'coins') return item.coins || 0
+        if (effectiveKey === 'gems') return item.gems || 0
+        if (effectiveKey === 'total_earned_coins')
+          return item.total_earned_coins || 0
+        if (effectiveKey === 'ally_queries_used')
+          return item.ally_queries_used || 0
+        if (effectiveKey === 'last_seen') return item.last_seen || ''
+        if (effectiveKey === 'section_name') {
+          const cls = item.class_num ?? 99
+          const letP = item.section_letter || ''
+          return `${String(cls).padStart(2, '0')}-${letP}`
+        }
+        return (item.display_name || '').toLowerCase()
+      }
+      const va = val(a.student)
+      const vb = val(b.student)
       if (va === vb) return 0
       return sortDesc ? (vb > va ? 1 : -1) : va > vb ? 1 : -1
     })
-  }, [schoolStudents, filters, sortKey, sortDesc])
+
+    return scored.map((x) => x.student)
+  }, [schoolStudents, filters, sortKey, sortDesc, fuzzyEnabled])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const safePage = Math.min(page, totalPages)
@@ -151,7 +239,17 @@ export function StudentsPage() {
       setSortDesc((d) => !d)
     } else {
       setSortKey(key)
-      setSortDesc(['_score', 'coins', 'gems'].includes(key))
+      setSortDesc(
+        [
+          '_score',
+          'coins',
+          'gems',
+          'total_earned_coins',
+          'ally_queries_used',
+          'last_seen',
+          'relevance',
+        ].includes(key),
+      )
     }
     setPage(1)
   }
@@ -163,7 +261,11 @@ export function StudentsPage() {
       classNum: '',
       section: '',
       gender: '',
+      contact: '',
+      league: '',
     })
+    setSortKey('display_name')
+    setSortDesc(false)
     setPage(1)
   }
 
@@ -172,7 +274,9 @@ export function StudentsPage() {
     filters.status !== 'all' ||
     filters.classNum ||
     filters.section ||
-    filters.gender
+    filters.gender ||
+    filters.contact ||
+    filters.league
 
   return (
     <motion.div
@@ -210,11 +314,11 @@ export function StudentsPage() {
         </div>
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] p-4">
+      {/* Filter Workstation */}
+      <div className="flex flex-col gap-3.5 rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Segmented Status Control */}
-          <div className="relative inline-flex rounded-full border border-[#EDEDF0]/[0.08] bg-[#050507] p-1">
+          <div className="relative flex flex-wrap gap-1 rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#050507] p-1">
             {STATUS_TABS.map((tab) => {
               const active = filters.status === tab.id
               return (
@@ -225,7 +329,7 @@ export function StudentsPage() {
                     setFilters((f) => ({ ...f, status: tab.id }))
                     setPage(1)
                   }}
-                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`relative z-10 flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                     active ? 'text-[#EDEDF0]' : 'text-[#8B8B96] hover:text-[#EDEDF0]'
                   }`}
                 >
@@ -233,7 +337,7 @@ export function StudentsPage() {
                     <motion.span
                       layoutId="status-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 -z-10 rounded-full border border-[#EDEDF0]/10 bg-[#14141B]"
+                      className="absolute inset-0 -z-10 rounded-xl border border-[#EDEDF0]/10 bg-[#14141B]"
                     />
                   )}
                   <span>{tab.label}</span>
@@ -251,8 +355,9 @@ export function StudentsPage() {
           </span>
         </div>
 
+        {/* Search + Fuzzy Toggle + Sort */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative min-w-[230px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#55555F]" />
             <input
               type="text"
@@ -261,11 +366,75 @@ export function StudentsPage() {
                 setFilters((f) => ({ ...f, query: e.target.value }))
                 setPage(1)
               }}
-              placeholder="Search name, section, phone, email…"
-              className="h-8 w-full rounded-lg border border-[#EDEDF0]/[0.08] bg-[#050507] pl-8 pr-3 text-xs text-[#EDEDF0] placeholder:text-[#55555F] focus:border-[#6366F1]/60 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
+              placeholder="Fuzzy search name, section, subject, phone, email…"
+              className="h-8 w-full rounded-lg border border-[#EDEDF0]/[0.08] bg-[#050507] pl-8 pr-20 text-xs text-[#EDEDF0] placeholder:text-[#55555F] focus:border-[#6366F1]/60 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
             />
+            <button
+              type="button"
+              onClick={() => setFuzzyEnabled((v) => !v)}
+              title="Toggle fuzzy matching"
+              className={`absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
+                fuzzyEnabled
+                  ? 'bg-[#6366F1]/20 text-[#A5B4FC] border border-[#6366F1]/30'
+                  : 'bg-[#14141B] text-[#8B8B96] border border-[#EDEDF0]/[0.08]'
+              }`}
+            >
+              <Sparkles className="h-2.5 w-2.5" />
+              Fuzzy
+            </button>
           </div>
 
+          {/* Sort selector */}
+          <div className="flex items-center gap-1.5">
+            <Select
+              value={sortKey}
+              onValueChange={(v) => {
+                const k = v as SortKey
+                setSortKey(k)
+                setSortDesc(
+                  [
+                    '_score',
+                    'coins',
+                    'gems',
+                    'total_earned_coins',
+                    'ally_queries_used',
+                    'last_seen',
+                    'relevance',
+                  ].includes(k),
+                )
+                setPage(1)
+              }}
+            >
+              <SelectTrigger className="w-[145px]">
+                <SelectValue placeholder="Sort by" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="display_name">Sort: Name</SelectItem>
+                <SelectItem value="_score">Sort: Score</SelectItem>
+                <SelectItem value="gems">Sort: Gems</SelectItem>
+                <SelectItem value="coins">Sort: Coins</SelectItem>
+                <SelectItem value="total_earned_coins">Sort: Lifetime Coins</SelectItem>
+                <SelectItem value="ally_queries_used">Sort: Ally AI</SelectItem>
+                <SelectItem value="section_name">Sort: Class &amp; Sec</SelectItem>
+                <SelectItem value="last_seen">Sort: Last Seen</SelectItem>
+                <SelectItem value="relevance">Sort: Relevance</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={() => setSortDesc((d) => !d)}
+              title={sortDesc ? 'Descending' : 'Ascending'}
+              aria-label="Toggle sort direction"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5 text-[#A5B4FC]" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Separate Class, Section, Gender, Contact & League Filters */}
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={filters.classNum || 'all'}
             onValueChange={(v) => {
@@ -273,7 +442,7 @@ export function StudentsPage() {
               setPage(1)
             }}
           >
-            <SelectTrigger className="w-[125px]">
+            <SelectTrigger className="w-[120px]">
               <SelectValue placeholder="All classes" />
             </SelectTrigger>
             <SelectContent>
@@ -293,14 +462,14 @@ export function StudentsPage() {
               setPage(1)
             }}
           >
-            <SelectTrigger className="w-[130px]">
+            <SelectTrigger className="w-[125px]">
               <SelectValue placeholder="All sections" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All sections</SelectItem>
-              {sections.map((sec) => (
+              {sectionLetters.map((sec) => (
                 <SelectItem key={sec} value={sec}>
-                  {sec}
+                  Section {sec}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -325,6 +494,48 @@ export function StudentsPage() {
               ))}
             </SelectContent>
           </Select>
+
+          <Select
+            value={filters.contact || 'all'}
+            onValueChange={(v) => {
+              setFilters((f) => ({
+                ...f,
+                contact: v === 'all' ? '' : (v as 'phone' | 'email'),
+              }))
+              setPage(1)
+            }}
+          >
+            <SelectTrigger className="w-[130px]">
+              <SelectValue placeholder="Any contact" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Any contact</SelectItem>
+              <SelectItem value="phone">Has Phone</SelectItem>
+              <SelectItem value="email">Has Email</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {leagues.length > 0 && (
+            <Select
+              value={filters.league || 'all'}
+              onValueChange={(v) => {
+                setFilters((f) => ({ ...f, league: v === 'all' ? '' : v }))
+                setPage(1)
+              }}
+            >
+              <SelectTrigger className="w-[135px]">
+                <SelectValue placeholder="All leagues" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All leagues</SelectItem>
+                {leagues.map((lg) => (
+                  <SelectItem key={lg} value={lg}>
+                    {lg}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
       </div>
 
@@ -352,7 +563,7 @@ export function StudentsPage() {
                     onClick={() => toggleSort('display_name')}
                   />
                   <SortTh
-                    label="Section"
+                    label="Class / Sec"
                     active={sortKey === 'section_name'}
                     desc={sortDesc}
                     onClick={() => toggleSort('section_name')}

@@ -83,6 +83,81 @@ export function getStatusMeta(status?: StudentStatus): {
   }
 }
 
+export function wordFuzzyScore(term: string, target: string): number {
+  if (!term || !target) return 0
+  const q = term.toLowerCase().trim()
+  const t = target.toLowerCase().trim()
+
+  if (t === q) return 500
+  if (t.startsWith(q)) return 300
+  if (t.includes(q)) return 200
+
+  const words = t.split(/[\s,.-]+/)
+  let maxScore = 0
+
+  for (const word of words) {
+    if (!word) continue
+    if (word === q) return 400
+    if (word.startsWith(q)) return 250
+    if (word.includes(q)) return 150
+
+    let qIdx = 0
+    let wIdx = 0
+    let consec = 0
+    let score = 0
+    while (qIdx < q.length && wIdx < word.length) {
+      if (q[qIdx] === word[wIdx]) {
+        score += 10 + consec * 5
+        if (wIdx === 0) score += 20
+        consec++
+        qIdx++
+      } else {
+        consec = 0
+      }
+      wIdx++
+    }
+    if (qIdx === q.length) {
+      const density = q.length / word.length
+      score = Math.round(score * (1 + density))
+      if (score > maxScore) maxScore = score
+    }
+  }
+
+  return maxScore
+}
+
+export function studentFuzzyScore(query: string, s: Student): number {
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
+  if (terms.length === 0) return 1
+
+  const isProt = isProtectedUser(s)
+  const fields: Array<{ val: string | null | undefined; weight: number }> = [
+    { val: s.display_name, weight: 4.0 },
+    { val: isProt ? null : s.username, weight: 3.0 },
+    { val: s.section_name, weight: 2.5 },
+    { val: s.subjects, weight: 1.8 },
+    { val: isProt ? null : s.phone_number, weight: 2.0 },
+    { val: isProt ? null : s.email, weight: 2.0 },
+  ]
+
+  let totalScore = 0
+  for (const term of terms) {
+    let termMatched = false
+    let termScore = 0
+    for (const { val, weight } of fields) {
+      if (!val) continue
+      const sc = wordFuzzyScore(term, String(val))
+      if (sc > 40) {
+        termMatched = true
+        termScore += sc * weight
+      }
+    }
+    if (!termMatched) return 0
+    totalScore += termScore
+  }
+  return totalScore
+}
+
 export function exportStudentsCSV(data: Student[], filename: string) {
   if (!data.length) return
   const keys = Object.keys(data[0]) as Array<keyof Student>
@@ -93,6 +168,7 @@ export function exportStudentsCSV(data: Student[], filename: string) {
           phone_number: '',
           email: '',
           student_id: '' as unknown as number,
+          student_refer_code: '',
           username: '••••••••',
         }
       : orig

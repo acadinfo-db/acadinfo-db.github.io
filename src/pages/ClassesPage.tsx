@@ -81,7 +81,12 @@ export function ClassesPage() {
                   <div className="flex items-center justify-between">
                     <button
                       type="button"
-                      onClick={() => navigateToStudents({ section: sec })}
+                      onClick={() => {
+                        const [cls, letPart] = sec.split('-')
+                        navigateToStudents(
+                          letPart ? { classNum: cls, section: letPart } : { section: sec },
+                        )
+                      }}
                       className="group flex items-center gap-1.5 font-serif-display text-2xl text-[#EDEDF0] hover:text-[#A5B4FC] cursor-pointer"
                     >
                       <span>{sec}</span>

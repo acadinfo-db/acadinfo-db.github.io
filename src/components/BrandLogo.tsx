@@ -45,8 +45,8 @@ export function BrandLogo({
         />
       </svg>
       {showWordmark && (
-        <span className="text-[15px] font-semibold tracking-[-0.025em] text-[#EDEDF0]">
-          Acad<span className="font-serif-display italic font-normal text-[#A5B4FC]">Info</span>
+        <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#EDEDF0]">
+          Acad<span className="ml-[2px] font-serif-display italic font-normal text-[#A5B4FC]">Info</span>
         </span>
       )}
     </span>
