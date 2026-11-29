@@ -10,29 +10,20 @@ export function activityScore(s: Pick<Student, 'coins' | 'gems'>): number {
   return (s.coins || 0) + (s.gems || 0) * 50
 }
 
+/** Returns true for Anirudh Gupta's record — phone, email, and user ID are strictly protected. */
 export function isProtectedUser(s: Student | null | undefined): boolean {
-  if (!s?.display_name) return false
-  return s.display_name.trim().toLowerCase() === 'anirudh kumar gupta'
-}
+  if (!s) return false
+  const name = (s.display_name || '').trim().toLowerCase()
+  const first = (s.first_name || '').trim().toLowerCase()
+  const last = (s.last_name || '').trim().toLowerCase()
+  const u = (s.username || '').trim().toLowerCase()
+  const sid = s.student_id
 
-export function censorPhone(phone: string | null | undefined): string | null {
-  if (!phone) return null
-  return '••••••••' + phone.slice(-2)
-}
-
-export function censorEmail(email: string | null | undefined): string | null {
-  if (!email) return null
-  const at = email.indexOf('@')
-  if (at < 0) return '••••'
-  const local = email.slice(0, at)
-  const domain = email.slice(at)
-  const show = Math.max(1, Math.min(2, local.length - 1))
-  return local.slice(0, show) + '•'.repeat(Math.max(local.length - show, 3)) + domain
-}
-
-export function censorPassword(pwd: string | null | undefined): string | null {
-  if (!pwd) return null
-  return '•'.repeat(Math.max(pwd.length, 8))
+  if (name.includes('anirudh') && name.includes('gupta')) return true
+  if (first === 'anirudh' && last.includes('gupta')) return true
+  if (u === 'dpshar0560') return true
+  if (sid === 21291) return true
+  return false
 }
 
 export function formatGender(g: string | null | undefined): string {
@@ -95,11 +86,20 @@ export function getStatusMeta(status?: StudentStatus): {
 export function exportStudentsCSV(data: Student[], filename: string) {
   if (!data.length) return
   const keys = Object.keys(data[0]) as Array<keyof Student>
-  const rows = data.map((r) =>
-    keys
+  const rows = data.map((orig) => {
+    const r = isProtectedUser(orig)
+      ? {
+          ...orig,
+          phone_number: '',
+          email: '',
+          student_id: '' as unknown as number,
+          username: '••••••••',
+        }
+      : orig
+    return keys
       .map((k) => `"${String(r[k] ?? '').replace(/"/g, '""')}"`)
-      .join(','),
-  )
+      .join(',')
+  })
   const blob = new Blob([keys.join(',') + '\n' + rows.join('\n')], {
     type: 'text/csv;charset=utf-8;',
   })

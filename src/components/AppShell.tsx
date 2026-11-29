@@ -2,10 +2,8 @@ import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   GraduationCap,
-  KeyRound,
   Layers,
   LayoutDashboard,
-  LockOpen,
   Menu,
   Search,
   Users,
@@ -31,8 +29,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     schoolStats,
     meta,
     setCmdOpen,
-    isAuthed,
-    requestPin,
   } = useWorkspace()
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -171,29 +167,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </div>
 
-      {/* Footer Status */}
-      <div className="space-y-2 border-t border-white/[0.07] pt-3">
-        <button
-          type="button"
-          onClick={() => requestPin()}
-          className="flex w-full items-center justify-between rounded-xl border border-white/[0.07] bg-[#0F1011] px-3 py-2 text-xs transition-colors hover:border-white/[0.13] cursor-pointer"
-        >
-          <span className="flex items-center gap-2 text-[#8A8F98]">
-            {isAuthed ? (
-              <LockOpen className="h-3.5 w-3.5 text-emerald-400" />
-            ) : (
-              <KeyRound className="h-3.5 w-3.5 text-[#8A8F98]" />
-            )}
-            <span>{isAuthed ? 'PIN Unlocked' : 'PIN Locked'}</span>
-          </span>
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              isAuthed ? 'bg-emerald-400' : 'bg-[#4E525B]'
-            }`}
-          />
-        </button>
-
-        {meta?.last_updated && (
+      {/* Footer — sync status only */}
+      {meta?.last_updated && (
+        <div className="border-t border-white/[0.07] pt-3">
           <div className="flex items-center justify-between px-2 font-mono text-[10px] text-[#6E737D]">
             <span className="flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" />
@@ -201,8 +177,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
             <span>{formatRelativeTime(meta.last_updated)}</span>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 

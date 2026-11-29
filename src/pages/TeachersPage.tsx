@@ -1,13 +1,11 @@
 import { motion } from 'framer-motion'
-import { Copy, KeyRound, Lock, LockOpen } from 'lucide-react'
+import { Copy } from 'lucide-react'
 import { useWorkspace } from '@/context/WorkspaceContext'
-import { censorEmail, censorPassword } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { SpotlightCard } from '@/components/ui/spotlight-card'
 
 export function TeachersPage() {
-  const { schoolTeachers, isAuthed, requestPin, copyText } = useWorkspace()
+  const { schoolTeachers, copyText } = useWorkspace()
 
   const cracked = schoolTeachers.filter((t) => t.password_found).length
   const locked = schoolTeachers.length - cracked
@@ -19,34 +17,13 @@ export function TeachersPage() {
       transition={{ duration: 0.25 }}
       className="space-y-6"
     >
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6E737D]">
-            Workspace / Faculty
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F7F8F8]">
-            Teachers
-          </h1>
-        </div>
-
-        <Button
-          variant={isAuthed ? 'outline' : 'default'}
-          size="sm"
-          onClick={() => requestPin()}
-          disabled={isAuthed}
-        >
-          {isAuthed ? (
-            <>
-              <LockOpen className="h-3.5 w-3.5 text-emerald-400" />
-              Credentials Unlocked
-            </>
-          ) : (
-            <>
-              <KeyRound className="h-3.5 w-3.5" />
-              Enter PIN to Reveal
-            </>
-          )}
-        </Button>
+      <div>
+        <p className="font-mono text-[11px] uppercase tracking-wider text-[#6E737D]">
+          Workspace / Faculty
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F7F8F8]">
+          Teachers
+        </h1>
       </div>
 
       {/* Summary Strip */}
@@ -83,13 +60,6 @@ export function TeachersPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {schoolTeachers.map((t) => {
-            const emailDisplay = isAuthed ? t.username : censorEmail(t.username)
-            const pwdDisplay =
-              t.password_found && t.password
-                ? isAuthed
-                  ? t.password
-                  : censorPassword(t.password)
-                : null
             const classes = t.classes?.classes || []
 
             return (
@@ -101,15 +71,11 @@ export function TeachersPage() {
                     </h2>
                     <button
                       type="button"
-                      onClick={() =>
-                        isAuthed
-                          ? copyText(t.username, 'email')
-                          : requestPin()
-                      }
+                      onClick={() => copyText(t.username, 'email')}
                       className="mt-1 flex items-center gap-1.5 font-mono text-xs text-[#8A8F98] hover:text-[#D0D6E0] cursor-pointer"
                     >
-                      <span>{emailDisplay}</span>
-                      {isAuthed && <Copy className="h-3 w-3 text-[#6E737D]" />}
+                      <span>{t.username}</span>
+                      <Copy className="h-3 w-3 text-[#6E737D]" />
                     </button>
                   </div>
                   <Badge variant={t.password_found ? 'positive' : 'muted'}>
@@ -118,24 +84,16 @@ export function TeachersPage() {
                 </div>
 
                 <div className="mt-4 divide-y divide-white/[0.06] rounded-xl border border-white/[0.06] bg-[#0B0C0E]">
-                  {pwdDisplay && (
+                  {t.password_found && t.password && (
                     <div className="flex items-center justify-between px-3.5 py-2.5 text-xs">
                       <span className="text-[#8A8F98]">Password</span>
                       <button
                         type="button"
-                        onClick={() =>
-                          isAuthed && t.password
-                            ? copyText(t.password, 'password')
-                            : requestPin()
-                        }
+                        onClick={() => copyText(t.password!, 'password')}
                         className="flex items-center gap-1.5 font-mono text-[#E3E5E8] hover:text-white cursor-pointer"
                       >
-                        <span>{pwdDisplay}</span>
-                        {!isAuthed ? (
-                          <Lock className="h-3 w-3 text-[#6E737D]" />
-                        ) : (
-                          <Copy className="h-3 w-3 text-[#6E737D]" />
-                        )}
+                        <span>{t.password}</span>
+                        <Copy className="h-3 w-3 text-[#6E737D]" />
                       </button>
                     </div>
                   )}

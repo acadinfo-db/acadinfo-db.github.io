@@ -4,10 +4,8 @@ import {
   Calendar,
   Copy,
   Hash,
-  Lock,
   Mail,
   Phone,
-  ShieldCheck,
   Sparkles,
   Trophy,
   X,
@@ -16,23 +14,18 @@ import { useMemo } from 'react'
 import { useWorkspace } from '@/context/WorkspaceContext'
 import {
   activityScore,
-  censorEmail,
-  censorPhone,
   formatGender,
   formatShortDate,
   getStatusMeta,
   isProtectedUser,
 } from '@/lib/utils'
 import { Badge } from './ui/badge'
-import { Button } from './ui/button'
 
 export function StudentSheet() {
   const {
     selectedStudent,
     setSelectedStudent,
     schoolStudents,
-    isAuthed,
-    requestPin,
     copyText,
   } = useWorkspace()
 
@@ -45,9 +38,7 @@ export function StudentSheet() {
     return idx >= 0 ? idx + 1 : null
   }, [selectedStudent, schoolStudents])
 
-  const protectedRow = isProtectedUser(selectedStudent)
-  const masked = protectedRow && !isAuthed
-
+  const protected_ = isProtectedUser(selectedStudent)
   const statusMeta = getStatusMeta(selectedStudent?.status)
   const score = selectedStudent ? activityScore(selectedStudent) : 0
 
@@ -105,7 +96,7 @@ export function StudentSheet() {
                       </Badge>
                     </div>
                     <Dialog.Description className="flex items-center gap-2 font-mono text-xs text-[#8A8F98]">
-                      <span>{selectedStudent.username}</span>
+                      <span>{protected_ ? '••••••••' : selectedStudent.username}</span>
                       <span>·</span>
                       <span>{selectedStudent.section_name || 'No section'}</span>
                       <span>·</span>
@@ -166,81 +157,54 @@ export function StudentSheet() {
 
                   {/* Contact & Identity */}
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#8A8F98]">
-                        Contact & Credentials
-                      </h3>
-                      {masked && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => requestPin()}
-                        >
-                          <Lock className="h-3 w-3" />
-                          Unlock PIN
-                        </Button>
-                      )}
-                      {protectedRow && isAuthed && (
-                        <Badge variant="positive">
-                          <ShieldCheck className="h-3 w-3" />
-                          Unlocked
-                        </Badge>
-                      )}
-                    </div>
+                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#8A8F98]">
+                      Contact & Credentials
+                    </h3>
 
                     <div className="divide-y divide-white/[0.06] rounded-xl border border-white/[0.07] bg-[#121316]">
+                      {/* Phone — hidden for protected user */}
                       <DetailRow
                         icon={<Phone className="h-3.5 w-3.5" />}
                         label="Phone"
-                        value={
-                          masked
-                            ? censorPhone(selectedStudent.phone_number)
-                            : selectedStudent.phone_number
-                        }
+                        value={protected_ ? null : selectedStudent.phone_number}
+                        redacted={protected_}
                         onAction={
-                          masked
-                            ? () => requestPin()
-                            : selectedStudent.phone_number
-                              ? () =>
-                                  copyText(
-                                    selectedStudent.phone_number!,
-                                    'phone',
-                                  )
-                              : undefined
+                          !protected_ && selectedStudent.phone_number
+                            ? () => copyText(selectedStudent.phone_number!, 'phone')
+                            : undefined
                         }
-                        masked={masked}
                       />
+                      {/* Email — hidden for protected user */}
                       <DetailRow
                         icon={<Mail className="h-3.5 w-3.5" />}
                         label="Email"
-                        value={
-                          masked
-                            ? censorEmail(selectedStudent.email)
-                            : selectedStudent.email
-                        }
+                        value={protected_ ? null : selectedStudent.email}
+                        redacted={protected_}
                         onAction={
-                          masked
-                            ? () => requestPin()
-                            : selectedStudent.email
-                              ? () => copyText(selectedStudent.email!, 'email')
-                              : undefined
+                          !protected_ && selectedStudent.email
+                            ? () => copyText(selectedStudent.email!, 'email')
+                            : undefined
                         }
-                        masked={masked}
                       />
+                      {/* Student ID — hidden for protected user */}
                       <DetailRow
                         icon={<Hash className="h-3.5 w-3.5" />}
                         label="Student ID"
-                        value={String(selectedStudent.student_id)}
-                        onAction={() =>
-                          copyText(String(selectedStudent.student_id), 'ID')
+                        value={protected_ ? null : String(selectedStudent.student_id)}
+                        redacted={protected_}
+                        onAction={
+                          !protected_
+                            ? () => copyText(String(selectedStudent.student_id), 'ID')
+                            : undefined
                         }
                       />
                       <DetailRow
                         icon={<Hash className="h-3.5 w-3.5" />}
                         label="Refer Code"
-                        value={selectedStudent.student_refer_code}
+                        value={protected_ ? null : selectedStudent.student_refer_code}
+                        redacted={protected_}
                         onAction={
-                          selectedStudent.student_refer_code
+                          !protected_ && selectedStudent.student_refer_code
                             ? () =>
                                 copyText(
                                   selectedStudent.student_refer_code!,
@@ -298,13 +262,13 @@ function DetailRow({
   label,
   value,
   onAction,
-  masked,
+  redacted,
 }: {
   icon: React.ReactNode
   label: string
   value: string | null | undefined
   onAction?: () => void
-  masked?: boolean
+  redacted?: boolean
 }) {
   return (
     <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
@@ -312,7 +276,11 @@ function DetailRow({
         {icon}
         <span>{label}</span>
       </div>
-      {value ? (
+      {redacted ? (
+        <span className="select-none font-mono text-xs tracking-widest text-[#4E525B]">
+          ••••••••
+        </span>
+      ) : value ? (
         <button
           type="button"
           onClick={onAction}
@@ -322,12 +290,10 @@ function DetailRow({
               ? 'cursor-pointer text-[#E3E5E8] hover:text-white'
               : 'cursor-default text-[#D0D6E0]'
           }`}
-          title={masked ? 'Click to unlock with PIN' : onAction ? 'Click to copy' : ''}
+          title={onAction ? 'Click to copy' : ''}
         >
           <span className="truncate max-w-[210px]">{value}</span>
-          {onAction && !masked && (
-            <Copy className="h-3 w-3 shrink-0 text-[#6E737D]" />
-          )}
+          {onAction && <Copy className="h-3 w-3 shrink-0 text-[#6E737D]" />}
         </button>
       ) : (
         <span className="font-mono text-xs text-[#4E525B]">—</span>

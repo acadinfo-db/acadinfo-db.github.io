@@ -15,8 +15,6 @@ import type {
   Teacher,
 } from '@/types/acad'
 
-const PIN_CODE = atob('MTMzNw==')
-
 export interface StudentFilters {
   query: string
   status: 'all' | 'active' | 'archived'
@@ -41,11 +39,6 @@ interface WorkspaceContextValue {
   filters: StudentFilters
   setFilters: React.Dispatch<React.SetStateAction<StudentFilters>>
   navigateToStudents: (preset?: Partial<StudentFilters>) => void
-  isAuthed: boolean
-  unlockPin: (pin: string) => boolean
-  requestPin: (onSuccess?: () => void) => void
-  pinOpen: boolean
-  setPinOpen: (open: boolean) => void
   cmdOpen: boolean
   setCmdOpen: (open: boolean) => void
   selectedStudent: Student | null
@@ -84,11 +77,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     gender: '',
   })
 
-  const [isAuthed, setIsAuthed] = useState(
-    () => sessionStorage.getItem('acad-auth') === '1',
-  )
-  const [pinOpen, setPinOpen] = useState(false)
-  const [pendingPinAction, setPendingPinAction] = useState<(() => void) | null>(null)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
@@ -175,36 +163,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setView('students')
   }, [])
 
-  const unlockPin = useCallback(
-    (pin: string) => {
-      if (pin === PIN_CODE) {
-        sessionStorage.setItem('acad-auth', '1')
-        setIsAuthed(true)
-        setPinOpen(false)
-        if (pendingPinAction) {
-          const fn = pendingPinAction
-          setPendingPinAction(null)
-          fn()
-        }
-        return true
-      }
-      return false
-    },
-    [pendingPinAction],
-  )
-
-  const requestPin = useCallback(
-    (onSuccess?: () => void) => {
-      if (isAuthed) {
-        onSuccess?.()
-        return
-      }
-      setPendingPinAction(() => onSuccess || null)
-      setPinOpen(true)
-    },
-    [isAuthed],
-  )
-
   const copyText = useCallback((text: string, label?: string) => {
     navigator.clipboard.writeText(text).then(() => {
       setToastMessage(label ? `Copied ${label}` : 'Copied to clipboard')
@@ -249,11 +207,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         filters,
         setFilters,
         navigateToStudents,
-        isAuthed,
-        unlockPin,
-        requestPin,
-        pinOpen,
-        setPinOpen,
         cmdOpen,
         setCmdOpen,
         selectedStudent,

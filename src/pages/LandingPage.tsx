@@ -199,7 +199,7 @@ export function LandingPage() {
             <div className="flex items-center justify-between text-xs text-[#8A8F98]">
               <span className="flex items-center gap-2">
                 <Shield className="h-3.5 w-3.5 text-emerald-400" />
-                Faculty &amp; PIN Gate
+                Faculty Intelligence
               </span>
               <span className="font-mono text-[10px] text-[#6E737D]">03</span>
             </div>
@@ -212,8 +212,8 @@ export function LandingPage() {
               </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-[#8A8F98]">
-              Credentials, CSV exports, and protected student contact info are
-              gated behind session PIN auth.
+              Discovered teacher accounts, class allocations, and credential status
+              across active sections.
             </p>
           </SpotlightCard>
         </motion.div>

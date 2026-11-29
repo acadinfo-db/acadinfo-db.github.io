@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { WorkspaceProvider, useWorkspace } from '@/context/WorkspaceContext'
 import { AppShell } from '@/components/AppShell'
 import { CommandPalette } from '@/components/CommandPalette'
-import { PinDialog } from '@/components/PinDialog'
 import { StudentSheet } from '@/components/StudentSheet'
 import { ClassesPage } from '@/pages/ClassesPage'
 import { LandingPage } from '@/pages/LandingPage'
@@ -50,7 +49,6 @@ function WorkspaceRouter() {
 
       <CommandPalette />
       <StudentSheet />
-      <PinDialog />
 
       <AnimatePresence>
         {toastMessage && (

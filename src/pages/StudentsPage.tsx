@@ -16,6 +16,7 @@ import {
   formatGender,
   formatShortDate,
   getStatusMeta,
+  isProtectedUser,
 } from '@/lib/utils'
 import type { Student } from '@/types/acad'
 import { Badge } from '@/components/ui/badge'
@@ -43,7 +44,6 @@ export function StudentsPage() {
     filters,
     setFilters,
     setSelectedStudent,
-    requestPin,
   } = useWorkspace()
 
   const [sortKey, setSortKey] = useState<SortKey>('display_name')
@@ -109,12 +109,13 @@ export function StudentsPage() {
         return false
       if (filters.gender && s.gender !== filters.gender) return false
       if (q) {
+        const isProt = isProtectedUser(s)
         const hay = [
           s.display_name,
-          s.username,
+          isProt ? null : s.username,
           s.section_name,
-          s.email,
-          s.phone_number,
+          isProt ? null : s.email,
+          isProt ? null : s.phone_number,
         ]
           .filter(Boolean)
           .join(' ')
@@ -202,9 +203,7 @@ export function StudentsPage() {
             variant="secondary"
             size="sm"
             onClick={() =>
-              requestPin(() =>
-                exportStudentsCSV(filtered, `acad_INFO-${school}-students.csv`),
-              )
+              exportStudentsCSV(filtered, `acad_INFO-${school}-students.csv`)
             }
           >
             <Download className="h-3.5 w-3.5" />
@@ -407,7 +406,7 @@ export function StudentsPage() {
                           {s.display_name}
                         </div>
                         <div className="font-mono text-[11px] text-[#6E737D]">
-                          {s.username}
+                          {isProtectedUser(s) ? '••••••••' : s.username}
                         </div>
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px] text-[#D0D6E0]">

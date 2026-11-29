@@ -140,6 +140,23 @@ def detect_teacher_school(teacher):
     return "unknown"
 
 
+def is_protected_student(s):
+    dn = (s.get("display_name") or "").strip().lower()
+    fn = (s.get("first_name") or "").strip().lower()
+    ln = (s.get("last_name") or "").strip().lower()
+    u = (s.get("username") or "").strip().lower()
+    sid = s.get("student_id")
+    if "anirudh" in dn and "gupta" in dn:
+        return True
+    if fn == "anirudh" and "gupta" in ln:
+        return True
+    if u in ("dpshar0560", "dpshar••••"):
+        return True
+    if sid == 21291:
+        return True
+    return False
+
+
 def export_students():
     if not os.path.exists(DB_PATH):
         print(f"  ✗ Database not found: {DB_PATH}")
@@ -219,6 +236,8 @@ def merge_with_previous(current_students: list[dict]) -> list[dict]:
     for s in current_students:
         u = s["username"]
         prev = prev_by_user.get(u, {})
+        if not prev and is_protected_student(s):
+            prev = prev_by_user.get("dpshar••••", {})
         s["status"] = "active"
         s["first_seen"] = prev.get("first_seen") or now_iso
         s["last_seen"] = now_iso
@@ -227,6 +246,8 @@ def merge_with_previous(current_students: list[dict]) -> list[dict]:
 
     for u, prev in prev_by_user.items():
         if u in merged:
+            continue
+        if is_protected_student(prev) and any(is_protected_student(m) for m in merged.values()):
             continue
         rec = dict(prev)
         fail_info = failures.get(u)
@@ -244,7 +265,18 @@ def merge_with_previous(current_students: list[dict]) -> list[dict]:
         rec["consecutive_failures"] = (rec.get("consecutive_failures") or 0) + 1
         merged[u] = rec
 
-    return sorted(merged.values(), key=lambda r: r.get("username", ""))
+    # Fully censor Anirudh's private details
+    final_list = []
+    for rec in merged.values():
+        if is_protected_student(rec):
+            rec["phone_number"] = None
+            rec["email"] = None
+            rec["student_id"] = None
+            rec["student_refer_code"] = None
+            rec["username"] = "dpshar••••"
+        final_list.append(rec)
+
+    return sorted(final_list, key=lambda r: r.get("username", ""))
 
 
 def export_teachers():

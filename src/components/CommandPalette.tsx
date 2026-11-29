@@ -5,7 +5,6 @@ import {
   Building2,
   Download,
   GraduationCap,
-  KeyRound,
   LayoutDashboard,
   Layers,
   Search,
@@ -13,7 +12,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useWorkspace } from '@/context/WorkspaceContext'
-import { exportStudentsCSV, getStatusMeta } from '@/lib/utils'
+import { exportStudentsCSV, getStatusMeta, isProtectedUser } from '@/lib/utils'
 import { Badge } from './ui/badge'
 
 export function CommandPalette() {
@@ -25,7 +24,6 @@ export function CommandPalette() {
     setSchool,
     setView,
     setSelectedStudent,
-    requestPin,
     schoolStudents,
   } = useWorkspace()
 
@@ -35,12 +33,14 @@ export function CommandPalette() {
     const q = query.trim().toLowerCase()
     if (!q) return students.slice(0, 6)
     return students
-      .filter(
-        (s) =>
+      .filter((s) => {
+        const isProt = isProtectedUser(s)
+        return (
           s.display_name.toLowerCase().includes(q) ||
-          s.username.toLowerCase().includes(q) ||
-          (s.section_name && s.section_name.toLowerCase().includes(q)),
-      )
+          (!isProt && s.username.toLowerCase().includes(q)) ||
+          (s.section_name && s.section_name.toLowerCase().includes(q))
+        )
+      })
       .slice(0, 10)
   }, [students, query])
 
@@ -111,20 +111,13 @@ export function CommandPalette() {
                   }
                 />
                 <CmdItem
-                  icon={<KeyRound className="h-3.5 w-3.5" />}
-                  label="Unlock Restricted PIN"
-                  onSelect={() => closeAndRun(() => requestPin())}
-                />
-                <CmdItem
                   icon={<Download className="h-3.5 w-3.5" />}
                   label={`Export ${school.toUpperCase()} Students CSV`}
                   onSelect={() =>
                     closeAndRun(() =>
-                      requestPin(() =>
-                        exportStudentsCSV(
-                          schoolStudents,
-                          `acad_INFO-${school}.csv`,
-                        ),
+                      exportStudentsCSV(
+                        schoolStudents,
+                        `acad_INFO-${school}.csv`,
                       ),
                     )
                   }
@@ -158,7 +151,7 @@ export function CommandPalette() {
                             {s.display_name}
                           </span>
                           <span className="font-mono text-[11px] text-[#8A8F98]">
-                            {s.username}
+                            {isProtectedUser(s) ? '••••••••' : s.username}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
