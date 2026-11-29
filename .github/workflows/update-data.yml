@@ -174,7 +174,7 @@ jobs:
           REQUEST_TIMEOUT: "30"
         run: |
           echo "═══ Phase 1: Username Discovery ═══"
-          python discover.py --workers ${DISCOVERY_WORKERS}
+          python discover.py --workers ${DISCOVERY_WORKERS} --merge-existing
 
           if [ -f "output/valid_usernames.txt" ]; then
             COUNT=$(wc -l < output/valid_usernames.txt)
@@ -206,7 +206,7 @@ jobs:
           if [ "${{ steps.mode.outputs.skip_discovery }}" == "true" ]; then
             EXTRA_ARGS="--prev-json ${{ github.workspace }}/dashboard/data/students.json --skip-dead-after 10"
           fi
-          python main.py --workers ${SCRAPE_WORKERS} --delay ${SCRAPE_DELAY} ${EXTRA_ARGS}
+          python main.py --workers ${SCRAPE_WORKERS} --delay ${SCRAPE_DELAY} --enrich ${EXTRA_ARGS}
 
           if [ -f "output/students.db" ]; then
             ROWS=$(python3 -c "
@@ -275,7 +275,7 @@ jobs:
         # Always commit — even if data looks "unchanged", timestamps differ
         working-directory: dashboard
         run: |
-          git config user.name "acad_INFO bot"
+          git config user.name "AcadInfo bot"
           git config user.email "noreply@acadinfo-db.github.io"
 
           git add -f data/
@@ -313,7 +313,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## 📊 acad_INFO Pipeline"
+            echo "## 📊 AcadInfo Pipeline"
             echo ""
             echo "| | |"
             echo "|---|---|"

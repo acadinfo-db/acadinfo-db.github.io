@@ -424,7 +424,7 @@ def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     print("\n  ╭─────────────────────────────────────╮")
-    print("  │  acad_INFO DATA EXPORT v4.4         │")
+    print("  │  AcadInfo DATA EXPORT v5.0          │")
     print("  ╰─────────────────────────────────────╯\n")
     print(f"  DB:       {DB_PATH}")
     print(f"  Teachers: {TEACHERS_PATH}")

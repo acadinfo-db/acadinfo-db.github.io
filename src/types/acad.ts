@@ -31,6 +31,19 @@ export interface Student {
   first_seen?: string
   last_seen?: string
   consecutive_failures?: number
+  curr_league_name?: string | null
+  curr_tier_num?: number | null
+  prev_league_name?: string | null
+  prev_league_student_pos?: number | null
+  plan_name?: string | null
+  plan_expired?: number | boolean | null
+  ally_queries_used?: number | null
+  revision_tests_used?: number | null
+  clicker_points?: number | null
+  is_verified?: number | boolean | null
+  subjects?: string | null
+  total_earned_coins?: number | null
+  badges_earned?: number | null
 }
 
 export interface TeacherClass {

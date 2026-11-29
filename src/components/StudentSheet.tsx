@@ -213,6 +213,78 @@ export function StudentSheet() {
                     </div>
                   </div>
 
+                  {/* Academic & Platform Telemetry (when enriched) */}
+                  {(selectedStudent.curr_league_name ||
+                    selectedStudent.plan_name ||
+                    selectedStudent.subjects ||
+                    selectedStudent.total_earned_coins != null ||
+                    (selectedStudent.ally_queries_used ?? 0) > 0) && (
+                    <div className="space-y-2.5">
+                      <h3 className="text-xs font-medium text-[#8B8B96]">
+                        Platform Telemetry
+                      </h3>
+                      <div className="divide-y divide-[#EDEDF0]/[0.06] rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0D0D12]">
+                        {selectedStudent.curr_league_name && (
+                          <DetailRow
+                            icon={<Trophy className="h-3.5 w-3.5" />}
+                            label="League"
+                            value={
+                              selectedStudent.curr_tier_num != null
+                                ? `${selectedStudent.curr_league_name} · Tier ${selectedStudent.curr_tier_num}`
+                                : selectedStudent.curr_league_name
+                            }
+                          />
+                        )}
+                        {selectedStudent.total_earned_coins != null && (
+                          <DetailRow
+                            icon={<Sparkles className="h-3.5 w-3.5" />}
+                            label="Lifetime Coins"
+                            value={selectedStudent.total_earned_coins.toLocaleString()}
+                          />
+                        )}
+                        {selectedStudent.plan_name && (
+                          <DetailRow
+                            icon={<Hash className="h-3.5 w-3.5" />}
+                            label="Plan"
+                            value={
+                              selectedStudent.plan_expired
+                                ? `${selectedStudent.plan_name} (Expired)`
+                                : selectedStudent.plan_name
+                            }
+                          />
+                        )}
+                        {(selectedStudent.ally_queries_used ?? 0) > 0 && (
+                          <DetailRow
+                            icon={<Sparkles className="h-3.5 w-3.5" />}
+                            label="Ally AI Queries"
+                            value={String(selectedStudent.ally_queries_used)}
+                          />
+                        )}
+                        {(selectedStudent.revision_tests_used ?? 0) > 0 && (
+                          <DetailRow
+                            icon={<Hash className="h-3.5 w-3.5" />}
+                            label="Revision Tests"
+                            value={String(selectedStudent.revision_tests_used)}
+                          />
+                        )}
+                        {selectedStudent.badges_earned != null && (
+                          <DetailRow
+                            icon={<Trophy className="h-3.5 w-3.5" />}
+                            label="Badges Earned"
+                            value={String(selectedStudent.badges_earned)}
+                          />
+                        )}
+                        {selectedStudent.subjects && (
+                          <DetailRow
+                            icon={<Hash className="h-3.5 w-3.5" />}
+                            label="Subjects"
+                            value={selectedStudent.subjects}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Lifecycle Timeline */}
                   <div className="space-y-2.5">
                     <h3 className="text-xs font-medium text-[#8B8B96]">
