@@ -85,7 +85,18 @@ export function LandingPage() {
   }, [totalTracked, activeCount, archivedCount, meta?.total_sections, teachers.length])
 
   return (
-    <div className="bg-film-grain relative min-h-screen overflow-x-hidden bg-[#050507] text-[#EDEDF0]">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#050507] text-[#EDEDF0]">
+      {/* Subtle architectural concentric arc watermark (derived from icon.svg) */}
+      <svg
+        viewBox="0 0 1200 800"
+        fill="none"
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-0 h-[720px] w-[1080px] opacity-60"
+      >
+        <circle cx="920" cy="240" r="320" stroke="#6366F1" strokeOpacity="0.07" strokeWidth="1" />
+        <circle cx="920" cy="240" r="480" stroke="#EDEDF0" strokeOpacity="0.035" strokeWidth="1" />
+        <circle cx="920" cy="240" r="640" stroke="#6366F1" strokeOpacity="0.04" strokeWidth="1" strokeDasharray="3 9" />
+      </svg>
       {/* Editorial Top Masthead */}
       <header className="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <BrandLogo size="md" />

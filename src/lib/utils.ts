@@ -71,7 +71,7 @@ export function getStatusMeta(status?: StudentStatus): {
 } {
   switch (status) {
     case 'password_changed':
-      return { label: 'Pwd Changed', tone: 'caution' }
+      return { label: 'Pass Changed', tone: 'caution' }
     case 'unreachable':
       return { label: 'Unreachable', tone: 'caution' }
     case 'removed':

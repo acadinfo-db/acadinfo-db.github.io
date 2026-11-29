@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { useMemo } from 'react'
 import { useWorkspace } from '@/context/WorkspaceContext'
-import { activityScore, formatRelativeTime, getStatusMeta } from '@/lib/utils'
+import { activityScore, formatRelativeTime } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
@@ -54,6 +54,51 @@ export function OverviewPage() {
         .slice(0, 10),
     [schoolStudents],
   )
+
+  const leagueBreakdown = useMemo(() => {
+    const order = ['Apex', 'Phoenix', 'Champions', 'Titans', 'Epic', 'Aspire']
+    const counts = new Map<string, number>()
+    for (const s of schoolStudents) {
+      if (s.curr_league_name) {
+        counts.set(
+          s.curr_league_name,
+          (counts.get(s.curr_league_name) || 0) + 1,
+        )
+      }
+    }
+    const entries = [...counts.entries()].sort((a, b) => {
+      const ia = order.indexOf(a[0])
+      const ib = order.indexOf(b[0])
+      if (ia !== -1 && ib !== -1) return ia - ib
+      if (ia !== -1) return -1
+      if (ib !== -1) return 1
+      return b[1] - a[1]
+    })
+    const totalWithLeague = entries.reduce((sum, [, c]) => sum + c, 0)
+    return { entries, totalWithLeague }
+  }, [schoolStudents])
+
+  const economyStats = useMemo(() => {
+    let lifetimeTotal = 0
+    let balanceTotal = 0
+    const withLifetime = schoolStudents.filter(
+      (s) => s.total_earned_coins != null,
+    )
+    for (const s of withLifetime) {
+      lifetimeTotal += s.total_earned_coins || 0
+      balanceTotal += s.coins || 0
+    }
+    const topEarners = [...withLifetime]
+      .sort((a, b) => (b.total_earned_coins || 0) - (a.total_earned_coins || 0))
+      .slice(0, 5)
+    return {
+      count: withLifetime.length,
+      lifetimeTotal,
+      balanceTotal,
+      spentTotal: Math.max(0, lifetimeTotal - balanceTotal),
+      topEarners,
+    }
+  }, [schoolStudents])
 
   const schoolLabel =
     school === 'dpshar' ? 'Delhi Public School, Harni' : 'Cygnus World School'
@@ -244,44 +289,154 @@ export function OverviewPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EDEDF0]/[0.05]">
-                {leaderboard.map((s, idx) => {
-                  const st = getStatusMeta(s.status)
-                  return (
-                    <tr
-                      key={s.username}
-                      onClick={() => setSelectedStudent(s)}
-                      className="cursor-pointer transition-colors hover:bg-[#EDEDF0]/[0.025]"
-                    >
-                      <td className="py-2.5 pr-2 font-serif-display text-base italic text-[#8B8B96] sm:pr-3">
-                        {String(idx + 1).padStart(2, '0')}
-                      </td>
-                      <td className="py-2.5 pr-2 sm:pr-3">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-[#EDEDF0]">
-                            {s.display_name}
-                          </span>
-                          {st.tone !== 'active' && (
-                            <Badge variant="caution">{st.label}</Badge>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-2.5 pr-2 text-xs text-[#8B8B96] sm:pr-3">
-                        {(s.section_name || '').replace('Class ', '')}
-                      </td>
-                      <td className="py-2.5 pr-2 text-right font-semibold tabular-nums text-[#EDEDF0] sm:pr-3">
-                        {activityScore(s).toLocaleString()}
-                      </td>
-                      <td className="hidden py-2.5 text-right tabular-nums text-[#A5B4FC] sm:table-cell">
-                        {(s.gems || 0).toLocaleString()}
-                      </td>
-                    </tr>
-                  )
-                })}
+                {leaderboard.map((s, idx) => (
+                  <tr
+                    key={s.username}
+                    onClick={() => setSelectedStudent(s)}
+                    className="cursor-pointer transition-colors hover:bg-[#EDEDF0]/[0.025]"
+                  >
+                    <td className="py-2.5 pr-2 font-serif-display text-base italic text-[#8B8B96] sm:pr-3">
+                      {String(idx + 1).padStart(2, '0')}
+                    </td>
+                    <td className="py-2.5 pr-2 sm:pr-3">
+                      <span className="font-medium text-[#EDEDF0]">
+                        {s.display_name}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-2 text-xs text-[#8B8B96] sm:pr-3">
+                      {(s.section_name || '').replace('Class ', '')}
+                    </td>
+                    <td className="py-2.5 pr-2 text-right font-semibold tabular-nums text-[#EDEDF0] sm:pr-3">
+                      {activityScore(s).toLocaleString()}
+                    </td>
+                    <td className="hidden py-2.5 text-right tabular-nums text-[#A5B4FC] sm:table-cell">
+                      {(s.gems || 0).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </div>
       </div>
+
+      {/* Enriched Telemetry Row: League Distribution + Lifetime Coin Economy */}
+      {(leagueBreakdown.entries.length > 0 || economyStats.count > 0) && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {leagueBreakdown.entries.length > 0 && (
+            <div className="rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] p-6 lg:col-span-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#EDEDF0]">
+                    League Distribution
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#55555F]">
+                    {leagueBreakdown.totalWithLeague.toLocaleString()} ranked profiles
+                  </p>
+                </div>
+                <span className="text-xs text-[#55555F]">Click to filter</span>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {leagueBreakdown.entries.map(([league, count]) => {
+                  const pct = leagueBreakdown.totalWithLeague
+                    ? Math.max(4, Math.round((count / leagueBreakdown.totalWithLeague) * 100))
+                    : 0
+                  const share = leagueBreakdown.totalWithLeague
+                    ? ((count / leagueBreakdown.totalWithLeague) * 100).toFixed(1)
+                    : '0'
+                  return (
+                    <button
+                      key={league}
+                      type="button"
+                      onClick={() => navigateToStudents({ league })}
+                      className="group flex w-full items-center gap-3 text-left cursor-pointer"
+                    >
+                      <span className="w-24 text-xs font-medium text-[#C8C8D2] group-hover:text-white">
+                        {league}
+                      </span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#EDEDF0]/[0.06]">
+                        <div
+                          className="h-full rounded-full bg-[#6366F1] transition-colors group-hover:bg-[#818CF8]"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="w-20 text-right text-xs tabular-nums text-[#C8C8D2]">
+                        {count}{' '}
+                        <span className="text-[10px] text-[#55555F]">
+                          ({share}%)
+                        </span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {economyStats.count > 0 && (
+            <div className="rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] p-6 lg:col-span-7">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#EDEDF0]">
+                    Lifetime Coins vs. Balance
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#55555F]">
+                    Cumulative earned coins across {economyStats.count.toLocaleString()} active profiles
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 grid grid-cols-3 divide-x divide-[#EDEDF0]/[0.07] rounded-xl border border-[#EDEDF0]/[0.06] bg-[#07070A]">
+                <div className="p-3.5">
+                  <div className="text-[11px] text-[#8B8B96]">Lifetime Earned</div>
+                  <div className="mt-1 text-lg font-semibold tabular-nums text-[#EDEDF0]">
+                    {economyStats.lifetimeTotal.toLocaleString()}
+                  </div>
+                </div>
+                <div className="p-3.5">
+                  <div className="text-[11px] text-[#8B8B96]">Current Balance</div>
+                  <div className="mt-1 text-lg font-semibold tabular-nums text-amber-400">
+                    {economyStats.balanceTotal.toLocaleString()}
+                  </div>
+                </div>
+                <div className="p-3.5">
+                  <div className="text-[11px] text-[#8B8B96]">Spent / Converted</div>
+                  <div className="mt-1 text-lg font-semibold tabular-nums text-[#A5B4FC]">
+                    {economyStats.spentTotal.toLocaleString()}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 divide-y divide-[#EDEDF0]/[0.05]">
+                {economyStats.topEarners.map((s, idx) => (
+                  <button
+                    key={s.username}
+                    type="button"
+                    onClick={() => setSelectedStudent(s)}
+                    className="flex w-full items-center justify-between py-2 text-left text-xs transition-colors hover:bg-[#EDEDF0]/[0.02] cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="font-serif-display text-sm italic text-[#55555F]">
+                        0{idx + 1}
+                      </span>
+                      <span className="truncate font-medium text-[#EDEDF0]">
+                        {s.display_name}
+                      </span>
+                      <span className="text-[11px] text-[#55555F]">
+                        {(s.section_name || '').replace('Class ', '')}
+                      </span>
+                    </div>
+                    <span className="font-semibold tabular-nums text-amber-400 shrink-0">
+                      {(s.total_earned_coins || 0).toLocaleString()} earned
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Sections Matrix */}
       <div className="rounded-2xl border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] p-6">

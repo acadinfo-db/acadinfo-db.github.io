@@ -49,7 +49,7 @@ const STATUS_TABS: Array<{
 }> = [
   { id: 'all', label: 'All' },
   { id: 'active', label: 'Active' },
-  { id: 'password_changed', label: 'Pwd Changed' },
+  { id: 'password_changed', label: 'Pass Changed' },
   { id: 'removed', label: 'Removed' },
   { id: 'archived', label: 'All Archived' },
 ]
