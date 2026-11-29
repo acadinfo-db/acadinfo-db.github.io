@@ -19,7 +19,6 @@ import {
   getStatusMeta,
   isProtectedUser,
 } from '@/lib/utils'
-import { Badge } from './ui/badge'
 
 export function StudentSheet() {
   const {
@@ -70,37 +69,17 @@ export function StudentSheet() {
                 {/* Header */}
                 <div className="flex items-start justify-between border-b border-[#EDEDF0]/[0.07] px-6 py-5">
                   <div className="space-y-1.5 pr-4">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <Dialog.Title className="font-serif-display text-2xl tracking-tight text-[#EDEDF0]">
-                        {selectedStudent.display_name}
-                      </Dialog.Title>
-                      <Badge
-                        variant={
-                          statusMeta.tone === 'active'
-                            ? 'positive'
-                            : statusMeta.tone === 'danger'
-                              ? 'danger'
-                              : 'caution'
-                        }
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            statusMeta.tone === 'active'
-                              ? 'bg-emerald-400'
-                              : statusMeta.tone === 'danger'
-                                ? 'bg-red-400'
-                                : 'bg-amber-400'
-                          }`}
-                        />
-                        {statusMeta.label}
-                      </Badge>
-                    </div>
-                    <Dialog.Description className="flex items-center gap-2 text-xs text-[#8B8B96]">
+                    <Dialog.Title className="font-serif-display text-2xl tracking-tight text-[#EDEDF0]">
+                      {selectedStudent.display_name}
+                    </Dialog.Title>
+                    <Dialog.Description className="flex flex-wrap items-center gap-2 text-xs text-[#8B8B96]">
                       <span>{protected_ ? '••••••••' : selectedStudent.username}</span>
                       <span>·</span>
                       <span>{selectedStudent.section_name || 'No section'}</span>
                       <span>·</span>
                       <span>{formatGender(selectedStudent.gender)}</span>
+                      <span>·</span>
+                      <span>{statusMeta.label}</span>
                     </Dialog.Description>
                   </div>
                   <Dialog.Close asChild>
@@ -216,7 +195,6 @@ export function StudentSheet() {
                   {/* Academic & Platform Telemetry (when enriched) */}
                   {(selectedStudent.curr_league_name ||
                     selectedStudent.plan_name ||
-                    selectedStudent.subjects ||
                     selectedStudent.total_earned_coins != null ||
                     (selectedStudent.ally_queries_used ?? 0) > 0) && (
                     <div className="space-y-2.5">
@@ -272,13 +250,6 @@ export function StudentSheet() {
                             icon={<Trophy className="h-3.5 w-3.5" />}
                             label="Badges Earned"
                             value={String(selectedStudent.badges_earned)}
-                          />
-                        )}
-                        {selectedStudent.subjects && (
-                          <DetailRow
-                            icon={<Hash className="h-3.5 w-3.5" />}
-                            label="Subjects"
-                            value={selectedStudent.subjects}
                           />
                         )}
                       </div>

@@ -36,12 +36,22 @@ type SortKey =
   | 'relevance'
   | 'display_name'
   | 'section_name'
+  | 'league'
   | '_score'
   | 'coins'
   | 'gems'
   | 'total_earned_coins'
   | 'ally_queries_used'
   | 'last_seen'
+
+const LEAGUE_RANK: Record<string, number> = {
+  Apex: 6,
+  Phoenix: 5,
+  Champions: 4,
+  Titans: 3,
+  Epic: 2,
+  Aspire: 1,
+}
 
 const STATUS_TABS: Array<{
   id: 'all' | 'active' | 'password_changed' | 'removed' | 'archived'
@@ -210,6 +220,13 @@ export function StudentsPage() {
           return item.total_earned_coins || 0
         if (effectiveKey === 'ally_queries_used')
           return item.ally_queries_used || 0
+        if (effectiveKey === 'league') {
+          const lr = item.curr_league_name
+            ? LEAGUE_RANK[item.curr_league_name] || 0
+            : -1
+          const tier = item.curr_tier_num ?? 0
+          return lr * 100 + tier
+        }
         if (effectiveKey === 'last_seen') return item.last_seen || ''
         if (effectiveKey === 'section_name') {
           const cls = item.class_num ?? 99
@@ -242,6 +259,7 @@ export function StudentsPage() {
       setSortDesc(
         [
           '_score',
+          'league',
           'coins',
           'gems',
           'total_earned_coins',
@@ -394,6 +412,7 @@ export function StudentsPage() {
                 setSortDesc(
                   [
                     '_score',
+                    'league',
                     'coins',
                     'gems',
                     'total_earned_coins',
@@ -411,6 +430,7 @@ export function StudentsPage() {
               <SelectContent>
                 <SelectItem value="display_name">Sort: Name</SelectItem>
                 <SelectItem value="_score">Sort: Score</SelectItem>
+                <SelectItem value="league">Sort: League</SelectItem>
                 <SelectItem value="gems">Sort: Gems</SelectItem>
                 <SelectItem value="coins">Sort: Coins</SelectItem>
                 <SelectItem value="total_earned_coins">Sort: Lifetime Coins</SelectItem>
@@ -570,6 +590,13 @@ export function StudentsPage() {
                   />
                   <th className="hidden px-4 py-3 sm:table-cell">Status</th>
                   <SortTh
+                    label="League"
+                    active={sortKey === 'league'}
+                    desc={sortDesc}
+                    className="hidden md:table-cell"
+                    onClick={() => toggleSort('league')}
+                  />
+                  <SortTh
                     label="Score"
                     active={sortKey === '_score'}
                     desc={sortDesc}
@@ -577,16 +604,8 @@ export function StudentsPage() {
                     onClick={() => toggleSort('_score')}
                   />
                   <SortTh
-                    label="Coins"
-                    active={sortKey === 'coins'}
-                    desc={sortDesc}
-                    align="right"
-                    className="hidden md:table-cell"
-                    onClick={() => toggleSort('coins')}
-                  />
-                  <SortTh
-                    label="Gems"
-                    active={sortKey === 'gems'}
+                    label="Gems / Coins"
+                    active={sortKey === 'gems' || sortKey === 'coins'}
                     desc={sortDesc}
                     align="right"
                     onClick={() => toggleSort('gems')}
@@ -634,14 +653,31 @@ export function StudentsPage() {
                           <Badge variant="positive">Active</Badge>
                         )}
                       </td>
+                      <td className="hidden px-4 py-3 text-xs md:table-cell">
+                        {s.curr_league_name ? (
+                          <span className="text-[#C8C8D2]">
+                            {s.curr_league_name}
+                            {s.curr_tier_num != null && (
+                              <span className="ml-1 text-[11px] text-[#55555F]">
+                                · T{s.curr_tier_num}
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <span className="text-[#55555F]">—</span>
+                        )}
+                      </td>
                       <td className="px-2.5 py-3 text-right font-semibold tabular-nums text-[#EDEDF0] sm:px-4">
                         {score.toLocaleString()}
                       </td>
-                      <td className="hidden px-4 py-3 text-right tabular-nums text-amber-400 md:table-cell">
-                        {(s.coins || 0).toLocaleString()}
-                      </td>
-                      <td className="px-3 py-3 text-right tabular-nums text-[#A5B4FC] sm:px-4">
-                        {(s.gems || 0).toLocaleString()}
+                      <td className="px-3 py-3 text-right tabular-nums sm:px-4">
+                        <span className="font-medium text-[#A5B4FC]">
+                          {(s.gems || 0).toLocaleString()}g
+                        </span>
+                        <span className="mx-1 text-[#55555F]">·</span>
+                        <span className="text-amber-400">
+                          {(s.coins || 0).toLocaleString()}c
+                        </span>
                       </td>
                     </tr>
                   )

@@ -12,8 +12,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useWorkspace } from '@/context/WorkspaceContext'
-import { exportStudentsCSV, getStatusMeta, isProtectedUser, studentFuzzyScore } from '@/lib/utils'
-import { Badge } from './ui/badge'
+import { exportStudentsCSV, isProtectedUser, studentFuzzyScore } from '@/lib/utils'
 
 export function CommandPalette() {
   const {
@@ -125,43 +124,37 @@ export function CommandPalette() {
                   heading={query ? 'Matching Students' : 'Quick Student Lookup'}
                   className="px-2.5 py-1.5 text-[11px] font-medium text-[#55555F]"
                 >
-                  {matchedStudents.map((s) => {
-                    const st = getStatusMeta(s.status)
-                    return (
-                      <Command.Item
-                        key={s.username}
-                        value={s.username}
-                        onSelect={() =>
-                          closeAndRun(() => {
-                            if (s.school === 'dpshar' || s.school === 'cygnus') {
-                              setSchool(s.school)
-                            }
-                            setView('students')
-                            setSelectedStudent(s)
-                          })
-                        }
-                        className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-xs text-[#C8C8D2] aria-selected:bg-[#EDEDF0]/[0.07] aria-selected:text-white"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="truncate font-medium text-[#EDEDF0]">
-                            {s.display_name}
-                          </span>
-                          <span className="text-[11px] text-[#8B8B96]">
-                            {isProtectedUser(s) ? '••••••••' : s.username}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-[11px] text-[#8B8B96]">
-                            {(s.section_name || '').replace('Class ', '')}
-                          </span>
-                          {st.tone !== 'active' && (
-                            <Badge variant="caution">{st.label}</Badge>
-                          )}
-                          <ArrowRight className="h-3 w-3 text-[#55555F]" />
-                        </div>
-                      </Command.Item>
-                    )
-                  })}
+                  {matchedStudents.map((s) => (
+                    <Command.Item
+                      key={s.username}
+                      value={s.username}
+                      onSelect={() =>
+                        closeAndRun(() => {
+                          if (s.school === 'dpshar' || s.school === 'cygnus') {
+                            setSchool(s.school)
+                          }
+                          setView('students')
+                          setSelectedStudent(s)
+                        })
+                      }
+                      className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-xs text-[#C8C8D2] aria-selected:bg-[#EDEDF0]/[0.07] aria-selected:text-white"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="truncate font-medium text-[#EDEDF0]">
+                          {s.display_name}
+                        </span>
+                        <span className="text-[11px] text-[#8B8B96]">
+                          {isProtectedUser(s) ? '••••••••' : s.username}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[11px] text-[#8B8B96]">
+                          {(s.section_name || '').replace('Class ', '')}
+                        </span>
+                        <ArrowRight className="h-3 w-3 text-[#55555F]" />
+                      </div>
+                    </Command.Item>
+                  ))}
                 </Command.Group>
               )}
             </Command.List>
