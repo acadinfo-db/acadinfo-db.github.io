@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { useWorkspace } from '@/context/WorkspaceContext'
-import { cn, formatRelativeTime } from '@/lib/utils'
+import { cn, formatRelativeTime, formatShortDate } from '@/lib/utils'
 import type { AppView, SchoolCode } from '@/types/acad'
 import { BrandLogo } from './BrandLogo'
 
@@ -33,6 +33,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useWorkspace()
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [noticeDismissed, setNoticeDismissed] = useState(
+    () => sessionStorage.getItem('acad-sync-notice-dismissed') === '1',
+  )
 
   const navItems: Array<{
     id: AppView
@@ -172,8 +175,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="border-t border-[#EDEDF0]/[0.07] pt-3">
           <div className="flex items-center justify-between px-2 text-[11px] text-[#8B8B96]">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Archive synced
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              Auto-sync paused
             </span>
             <span className="tabular-nums text-[#55555F]">
               {formatRelativeTime(meta.last_updated)}
@@ -230,6 +233,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="md:pl-[240px]">
         <div className="mx-auto max-w-[1220px] px-4 py-6 sm:px-9 sm:py-9">
+          {!noticeDismissed && (
+            <div className="mb-6 flex items-start justify-between gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3 text-xs text-[#C8C8D2]">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                <p className="leading-relaxed">
+                  <span className="font-medium text-amber-300">Auto-sync paused:</span>{' '}
+                  Automated 6-hour updates are temporarily paused due to upstream Cloudflare restrictions on GitHub Actions runners.
+                  {meta?.last_updated && (
+                    <> Showing the latest snapshot from <span className="font-medium text-[#EDEDF0]">{formatShortDate(meta.last_updated)}</span>.</>
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  sessionStorage.setItem('acad-sync-notice-dismissed', '1')
+                  setNoticeDismissed(true)
+                }}
+                className="shrink-0 rounded-md p-1 text-[#8B8B96] transition-colors hover:bg-[#EDEDF0]/[0.08] hover:text-[#EDEDF0] cursor-pointer"
+                aria-label="Dismiss notice"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
           {children}
         </div>
       </main>

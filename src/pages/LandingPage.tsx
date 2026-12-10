@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import React, { useMemo, useState } from 'react'
 import { useWorkspace } from '@/context/WorkspaceContext'
-import { activityScore, formatRelativeTime } from '@/lib/utils'
+import { activityScore, formatRelativeTime, formatShortDate } from '@/lib/utils'
 import type { SchoolCode } from '@/types/acad'
 import { BrandLogo } from '@/components/BrandLogo'
 import { Button } from '@/components/ui/button'
@@ -103,9 +103,12 @@ export function LandingPage() {
 
         <div className="flex items-center gap-2.5">
           {meta?.last_updated && (
-            <span className="hidden items-center gap-2 rounded-full border border-[#EDEDF0]/[0.08] bg-[#0B0B0F] px-3 py-1 text-[11px] text-[#8B8B96] md:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Synced {formatRelativeTime(meta.last_updated)}
+            <span
+              title="Automated 6-hour updates are temporarily paused due to upstream Cloudflare restrictions on GitHub Actions."
+              className="hidden items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/[0.06] px-3 py-1 text-[11px] text-[#C8C8D2] md:inline-flex"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              Auto-sync paused · {formatRelativeTime(meta.last_updated)}
             </span>
           )}
           <Button
@@ -181,6 +184,17 @@ export function LandingPage() {
               >
                 Browse {totalTracked.toLocaleString()} Profiles
               </Button>
+            </div>
+
+            <div className="inline-flex items-start gap-2.5 rounded-2xl border border-amber-500/20 bg-amber-500/[0.05] px-4 py-2.5 text-xs text-[#C8C8D2]">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+              <span>
+                <span className="font-medium text-amber-300">Auto-sync paused</span>{' '}
+                — automated updates are temporarily paused due to Cloudflare limits on GitHub Actions.
+                {meta?.last_updated && (
+                  <> Latest snapshot: <span className="font-medium text-[#EDEDF0]">{formatShortDate(meta.last_updated)}</span>.</>
+                )}
+              </span>
             </div>
           </motion.div>
 
